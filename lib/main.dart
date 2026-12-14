@@ -904,6 +904,63 @@ const List<GameInfo> fallbackCuratedGames = [
 // GITHUB METACRITIC DATASET ENTEGRASYONU
 // Kaynak: https://github.com/StadynR/metacritic-reviews-dataset.git
 // ============================================================================
+class ParsedMetacriticEntry {
+  final String title;
+  final String year;
+  final int? metascore;
+  final double? userScore;
+  final String developer;
+  final String publisher;
+  final List<String> platforms;
+  final List<String> genres;
+
+  const ParsedMetacriticEntry({
+    required this.title,
+    required this.year,
+    required this.metascore,
+    required this.userScore,
+    required this.developer,
+    required this.publisher,
+    required this.platforms,
+    required this.genres,
+  });
+}
+
+class _MutableMetacriticAccumulator {
+  final String title;
+  String year;
+  int? metascore;
+  double? userScore;
+  String developer;
+  String publisher;
+  final Set<String> platforms;
+  final Set<String> genres;
+
+  _MutableMetacriticAccumulator({
+    required this.title,
+    required this.year,
+    required this.metascore,
+    required this.userScore,
+    required this.developer,
+    required this.publisher,
+    required this.platforms,
+    required this.genres,
+  });
+
+  ParsedMetacriticEntry toEntry() {
+    return ParsedMetacriticEntry(
+      title: title,
+      year: year,
+      metascore: metascore,
+      userScore: userScore,
+      developer: developer,
+      publisher: publisher,
+      platforms: platforms.toList(),
+      genres: genres.toList(),
+    );
+  }
+}
+
 class MetacriticDatasetState {
   final List<GameInfo> games;
   final bool isLoading;
@@ -961,9 +1018,10 @@ class MetacriticRepository {
     try {
       final uri = Uri.parse(_cleanCsvUrl);
       final csvContent = await NetworkAssetBundle(uri).loadString(_cleanCsvUrl);
-      final parsedMaps = await compute(_parseMetacriticCsvInIsolate, csvContent);
+      final List<ParsedMetacriticEntry> parsedEntries =
+          await compute(_parseMetacriticCsvInIsolate, csvContent);
 
-      if (parsedMaps.isEmpty) {
+      if (parsedEntries.isEmpty) {
         state.value = state.value.copyWith(
           isLoading: false,
           errorMessage: 'Dataset parsed empty.',
@@ -977,32 +1035,28 @@ class MetacriticRepository {
       };
 
       final List<GameInfo> combinedGames = [];
-      for (final item in parsedMaps) {
-        final title = item['title'] as String;
-        final key = title.toLowerCase();
+      for (final item in parsedEntries) {
+        final key = item.title.toLowerCase();
         final curated = curatedByTitle.remove(key);
-
-        final int? metascore = item['metascore'] as int?;
-        final double? userScore = item['user_score'] as double?;
-        final String year = item['year'] as String;
-        final String developer = item['developer'] as String;
-        final String publisher = item['publisher'] as String;
-        final List<String> platforms =
-            List<String>.from(item['platforms'] as List);
-        final List<String> genres = List<String>.from(item['genres'] as List);
 
         if (curated != null) {
           combinedGames.add(
             GameInfo(
               title: curated.title,
               posterTitle: curated.posterTitle,
-              year: year.isNotEmpty ? year : curated.year,
-              company: developer.isNotEmpty ? developer : curated.company,
-              publisher: publisher.isNotEmpty ? publisher : curated.publisher,
-              platforms: platforms.isNotEmpty ? platforms : curated.platforms,
-              genres: genres.isNotEmpty ? genres : curated.genres,
-              metascore: metascore ?? curated.metascore,
-              metacriticUserScore: userScore ?? curated.metacriticUserScore,
+              year: item.year.isNotEmpty ? item.year : curated.year,
+              company:
+                  item.developer.isNotEmpty ? item.developer : curated.company,
+              publisher: item.publisher.isNotEmpty
+                  ? item.publisher
+                  : curated.publisher,
+              platforms: item.platforms.isNotEmpty
+                  ? item.platforms
+                  : curated.platforms,
+              genres: item.genres.isNotEmpty ? item.genres : curated.genres,
+              metascore: item.metascore ?? curated.metascore,
+              metacriticUserScore:
+                  item.userScore ?? curated.metacriticUserScore,
               description: curated.description,
               posterGradient: curated.posterGradient,
               bannerColors: curated.bannerColors,
@@ -1012,14 +1066,14 @@ class MetacriticRepository {
         } else {
           combinedGames.add(
             _buildGameInfoFromDatasetRow(
-              title: title,
-              year: year,
-              developer: developer,
-              publisher: publisher,
-              platforms: platforms,
-              genres: genres,
-              metascore: metascore,
-              userScore: userScore,
+              title: item.title,
+              year: item.year,
+              developer: item.developer,
+              publisher: item.publisher,
+              platforms: item.platforms,
+              genres: item.genres,
+              metascore: item.metascore,
+              userScore: item.userScore,
             ),
           );
         }
@@ -1137,7 +1191,7 @@ GameInfo _buildGameInfoFromDatasetRow({
 }
 
 /// Arka plan isolate üzerinde çalışan RFC-4180 uyumlu CSV ayrıştırıcı
-List> _parseMetacriticCsvInIsolate(String csvText) {
+List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
   final rows = _parseCsvRows(csvText);
   if (rows.length < 2) return const [];
 
@@ -1153,7 +1207,7 @@ List> _parseMetacriticCsvInIsolate(String csvText) {
 
   if (nameIdx == -1) return const [];
 
-  final Map<String, Map<String, dynamic>> groupedGames = {};
+  final Map<String, _MutableMetacriticAccumulator> groupedGames = {};
   final yearRegex = RegExp(r'\b(19|20)\d{2}\b');
 
   for (int i = 1; i < rows.length; i++) {
@@ -1164,11 +1218,13 @@ List> _parseMetacriticCsvInIsolate(String csvText) {
     if (rawName.isEmpty) continue;
 
     final String key = rawName.toLowerCase();
-    final String platform =
-        platformIdx != -1 && row.length > platformIdx ? row[platformIdx].trim() : '';
-    final String releaseDate = releaseDateIdx != -1 && row.length > releaseDateIdx
-        ? row[releaseDateIdx].trim()
+    final String platform = platformIdx != -1 && row.length > platformIdx
+        ? row[platformIdx].trim()
         : '';
+    final String releaseDate =
+        releaseDateIdx != -1 && row.length > releaseDateIdx
+            ? row[releaseDateIdx].trim()
+            : '';
     final String yearMatch = yearRegex.firstMatch(releaseDate)?.group(0) ?? '';
 
     int? metascore;
@@ -1199,66 +1255,56 @@ List> _parseMetacriticCsvInIsolate(String csvText) {
 
     final existing = groupedGames[key];
     if (existing == null) {
-      groupedGames[key] = {
-        'title': rawName,
-        'year': yearMatch,
-        'metascore': metascore,
-        'user_score': userScore,
-        'developer': developer,
-        'publisher': publisher,
-        'platforms': <String>{if (platform.isNotEmpty) platform},
-        'genres': <String>{...genres},
-      };
+      groupedGames[key] = _MutableMetacriticAccumulator(
+        title: rawName,
+        year: yearMatch,
+        metascore: metascore,
+        userScore: userScore,
+        developer: developer,
+        publisher: publisher,
+        platforms: <String>{if (platform.isNotEmpty) platform},
+        genres: <String>{...genres},
+      );
     } else {
       if (platform.isNotEmpty) {
-        (existing['platforms'] as Set<String>).add(platform);
+        existing.platforms.add(platform);
       }
-      (existing['genres'] as Set<String>).addAll(genres);
+      existing.genres.addAll(genres);
 
-      if ((existing['year'] as String).isEmpty && yearMatch.isNotEmpty) {
-        existing['year'] = yearMatch;
+      if (existing.year.isEmpty && yearMatch.isNotEmpty) {
+        existing.year = yearMatch;
       }
-      if ((existing['developer'] as String).isEmpty && developer.isNotEmpty) {
-        existing['developer'] = developer;
+      if (existing.developer.isEmpty && developer.isNotEmpty) {
+        existing.developer = developer;
       }
-      if ((existing['publisher'] as String).isEmpty && publisher.isNotEmpty) {
-        existing['publisher'] = publisher;
+      if (existing.publisher.isEmpty && publisher.isNotEmpty) {
+        existing.publisher = publisher;
       }
 
-      final int? prevMeta = existing['metascore'] as int?;
+      final int? prevMeta = existing.metascore;
       if (metascore != null && (prevMeta == null || metascore > prevMeta)) {
-        existing['metascore'] = metascore;
+        existing.metascore = metascore;
       }
 
-      final double? prevUser = existing['user_score'] as double?;
+      final double? prevUser = existing.userScore;
       if (userScore != null && (prevUser == null || userScore > prevUser)) {
-        existing['user_score'] = userScore;
+        existing.userScore = userScore;
       }
     }
   }
 
-  final List> result = groupedGames.values.map((entry) {
-    return {
-      'title': entry['title'],
-      'year': entry['year'],
-      'metascore': entry['metascore'],
-      'user_score': entry['user_score'],
-      'developer': entry['developer'],
-      'publisher': entry['publisher'],
-      'platforms': (entry['platforms'] as Set<String>).toList(),
-      'genres': (entry['genres'] as Set<String>).toList(),
-    };
-  }).toList();
+  final List<ParsedMetacriticEntry> result =
+      groupedGames.values.map((acc) => acc.toEntry()).toList();
 
   // Metascore + UserScore bazlı sıralama
   result.sort((a, b) {
-    final double scoreA = ((a['metascore'] as int?) ?? 0).toDouble() +
-        (((a['user_score'] as double?) ?? 0.0) * 10.0);
-    final double scoreB = ((b['metascore'] as int?) ?? 0).toDouble() +
-        (((b['user_score'] as double?) ?? 0.0) * 10.0);
+    final double scoreA =
+        (a.metascore ?? 0).toDouble() + ((a.userScore ?? 0.0) * 10.0);
+    final double scoreB =
+        (b.metascore ?? 0).toDouble() + ((b.userScore ?? 0.0) * 10.0);
     final cmp = scoreB.compareTo(scoreA);
     if (cmp != 0) return cmp;
-    return (a['title'] as String).compareTo(b['title'] as String);
+    return a.title.compareTo(b.title);
   });
 
   return result;
