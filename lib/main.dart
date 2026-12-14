@@ -5,6 +5,101 @@ import 'package:flutter/physics.dart';
 
 final ValueNotifier<int> mainTabNotifier = ValueNotifier<int>(0);
 
+enum AppLanguage { en, tr }
+
+final ValueNotifier<AppLanguage> appLanguageNotifier =
+    ValueNotifier<AppLanguage>(AppLanguage.en);
+
+String tr(String en, String trText) {
+  return appLanguageNotifier.value == AppLanguage.tr ? trText : en;
+}
+
+class AppThemePalette {
+  final String id;
+  final String nameEn;
+  final String nameTr;
+  final Color scaffoldBg;
+  final Color surface;
+  final Color primaryText;
+  final Color secondaryText;
+  final Color starColor;
+  final bool isLight;
+
+  const AppThemePalette({
+    required this.id,
+    required this.nameEn,
+    required this.nameTr,
+    required this.scaffoldBg,
+    required this.surface,
+    required this.primaryText,
+    required this.secondaryText,
+    required this.starColor,
+    required this.isLight,
+  });
+
+  String get displayName =>
+      appLanguageNotifier.value == AppLanguage.tr ? nameTr : nameEn;
+}
+
+const AppThemePalette bordeauxTheme = AppThemePalette(
+  id: 'bordeaux',
+  nameEn: 'Bordeaux (Default)',
+  nameTr: 'Koyu Bordo (Varsayılan)',
+  scaffoldBg: Color(0xFF2C0016),
+  surface: Color(0xFF4F4E80),
+  primaryText: Color(0xFFE4CBBF),
+  secondaryText: Color(0xFF938282),
+  starColor: Color(0xFFFFD54F),
+  isLight: false,
+);
+
+// Mevcut renk paletinin birebir RGB negatifi (255 - R, 255 - G, 255 - B)
+const AppThemePalette negativeTheme = AppThemePalette(
+  id: 'negative',
+  nameEn: 'Negative (Inverted)',
+  nameTr: 'Negatif (Ters Renkler)',
+  scaffoldBg: Color(0xFFD3FFE9),
+  surface: Color(0xFFB0B17F),
+  primaryText: Color(0xFF1B3440),
+  secondaryText: Color(0xFF6C7D7D),
+  starColor: Color(0xFF002AB0),
+  isLight: true,
+);
+
+const AppThemePalette midnightTheme = AppThemePalette(
+  id: 'midnight',
+  nameEn: 'Midnight Slate',
+  nameTr: 'Gece Mavisi',
+  scaffoldBg: Color(0xFF0F172A),
+  surface: Color(0xFF1E293B),
+  primaryText: Color(0xFFF1F5F9),
+  secondaryText: Color(0xFF94A3B8),
+  starColor: Color(0xFF38BDF8),
+  isLight: false,
+);
+
+const AppThemePalette emeraldTheme = AppThemePalette(
+  id: 'emerald',
+  nameEn: 'Forest Emerald',
+  nameTr: 'Zümrüt Orman',
+  scaffoldBg: Color(0xFF0B1D16),
+  surface: Color(0xFF1A3A2E),
+  primaryText: Color(0xFFE6F4EA),
+  secondaryText: Color(0xFF8FA89B),
+  starColor: Color(0xFFFFD54F),
+  isLight: false,
+);
+
+const List<AppThemePalette> allAppThemes = [
+  bordeauxTheme,
+  negativeTheme,
+  midnightTheme,
+  emeraldTheme,
+];
+
+final ValueNotifier<AppThemePalette> appThemeNotifier =
+    ValueNotifier<AppThemePalette>(bordeauxTheme);
+
 class UserProfileData {
   final String username;
   final String bio;
@@ -61,7 +156,8 @@ class FriendFeedReview {
   final GameInfo game;
   final double rating;
   final String comment;
-  final String timeAgo;
+  final String timeAgoEn;
+  final String timeAgoTr;
 
   const FriendFeedReview({
     required this.friendName,
@@ -69,7 +165,8 @@ class FriendFeedReview {
     required this.game,
     required this.rating,
     required this.comment,
-    required this.timeAgo,
+    required this.timeAgoEn,
+    required this.timeAgoTr,
   });
 }
 
@@ -889,7 +986,8 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 5.0,
     comment:
         'Finished Act 3 after 130 hours. Every choice actually reshapes the story—easily my favorite RPG.',
-    timeAgo: '2h ago',
+    timeAgoEn: '2h ago',
+    timeAgoTr: '2s önce',
   ),
   FriendFeedReview(
     friendName: 'selin_gg',
@@ -898,7 +996,8 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 5.0,
     comment:
         'Finally beat Sword Saint Isshin! Nothing beats the rhythm of parrying in this game.',
-    timeAgo: '5h ago',
+    timeAgoEn: '5h ago',
+    timeAgoTr: '5s önce',
   ),
   FriendFeedReview(
     friendName: 'caner99',
@@ -907,7 +1006,8 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 4.5,
     comment:
         'Replaying Chapter 2 just to explore the mountains and hunt. Still looks better than most new releases.',
-    timeAgo: '1d ago',
+    timeAgoEn: '1d ago',
+    timeAgoTr: '1g önce',
   ),
   FriendFeedReview(
     friendName: 'zeynep_dev',
@@ -916,7 +1016,8 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 5.0,
     comment:
         'Cleared 32 Heat with the Twin Fists! Tightest combat loop ever put into a roguelike.',
-    timeAgo: '1d ago',
+    timeAgoEn: '1d ago',
+    timeAgoTr: '1g önce',
   ),
   FriendFeedReview(
     friendName: 'emre_k',
@@ -925,7 +1026,8 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 4.5,
     comment:
         'Phantom Liberty spy-thriller vibe in Dogtown is incredible. Night City feels completely alive now.',
-    timeAgo: '2d ago',
+    timeAgoEn: '2d ago',
+    timeAgoTr: '2g önce',
   ),
   FriendFeedReview(
     friendName: 'deniz_rpg',
@@ -934,7 +1036,8 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 5.0,
     comment:
         'Reached the Path of Pain and City of Tears soundtrack still gives me goosebumps every single time.',
-    timeAgo: '3d ago',
+    timeAgoEn: '3d ago',
+    timeAgoTr: '3g önce',
   ),
   FriendFeedReview(
     friendName: 'kaan_co',
@@ -943,9 +1046,119 @@ const List<FriendFeedReview> friendFeedReviews = [
     rating: 5.0,
     comment:
         'Co-op campaign with a friend is pure comedy gold and genius puzzle design from start to finish.',
-    timeAgo: '4d ago',
+    timeAgoEn: '4d ago',
+    timeAgoTr: '4g önce',
   ),
 ];
+
+// Wishlist'te olan oyunlar kesinlikle Played veya Played recently listelerinde yer almaz.
+class UserLibraryState {
+  final List<GameInfo> favoriteGames;
+  final List<GameInfo> playedRecentlyGames;
+  final List<GameInfo> playedGames;
+  final List<GameInfo> wishlistGames;
+  final List<GameInfo> likedGames;
+
+  const UserLibraryState({
+    required this.favoriteGames,
+    required this.playedRecentlyGames,
+    required this.playedGames,
+    required this.wishlistGames,
+    required this.likedGames,
+  });
+
+  bool isPlayed(GameInfo game) =>
+      playedGames.any((g) => g.title == game.title);
+
+  bool isWishlist(GameInfo game) =>
+      wishlistGames.any((g) => g.title == game.title);
+
+  bool isLiked(GameInfo game) => likedGames.any((g) => g.title == game.title);
+}
+
+final ValueNotifier<UserLibraryState> userLibraryNotifier =
+    ValueNotifier<UserLibraryState>(
+  const UserLibraryState(
+    favoriteGames: [
+      sekiroGame,
+      eldenRingGame,
+      baldursGate3Game,
+      witcher3Game,
+      fortniteGame,
+      lolGame,
+    ],
+    playedRecentlyGames: [
+      sekiroGame,
+      eldenRingGame,
+      baldursGate3Game,
+      godOfWarGame,
+      witcher3Game,
+      lolGame,
+    ],
+    playedGames: [
+      fortniteGame,
+      sekiroGame,
+      eldenRingGame,
+      baldursGate3Game,
+      witcher3Game,
+      godOfWarGame,
+      lolGame,
+    ],
+    wishlistGames: [
+      blackMythWukongGame,
+      redDead2Game,
+      itTakesTwoGame,
+      cyberpunkGame,
+      hollowKnightGame,
+      hadesGame,
+    ],
+    likedGames: [
+      sekiroGame,
+      eldenRingGame,
+      baldursGate3Game,
+      witcher3Game,
+      godOfWarGame,
+      portal2Game,
+    ],
+  ),
+);
+
+void updateGameLibraryStatus({
+  required GameInfo game,
+  required bool isPlayed,
+  required bool isLiked,
+  required bool isWishlist,
+}) {
+  final current = userLibraryNotifier.value;
+
+  final updatedPlayed = List<GameInfo>.from(current.playedGames)
+    ..removeWhere((g) => g.title == game.title);
+  final updatedRecently = List<GameInfo>.from(current.playedRecentlyGames)
+    ..removeWhere((g) => g.title == game.title);
+  final updatedWishlist = List<GameInfo>.from(current.wishlistGames)
+    ..removeWhere((g) => g.title == game.title);
+  final updatedLiked = List<GameInfo>.from(current.likedGames)
+    ..removeWhere((g) => g.title == game.title);
+
+  if (isWishlist) {
+    updatedWishlist.insert(0, game);
+  } else if (isPlayed) {
+    updatedPlayed.insert(0, game);
+    updatedRecently.insert(0, game);
+  }
+
+  if (isLiked) {
+    updatedLiked.insert(0, game);
+  }
+
+  userLibraryNotifier.value = UserLibraryState(
+    favoriteGames: current.favoriteGames,
+    playedRecentlyGames: updatedRecently,
+    playedGames: updatedPlayed,
+    wishlistGames: updatedWishlist,
+    likedGames: updatedLiked,
+  );
+}
 
 final ValueNotifier<List<UserReviewEntry>> userReviewsNotifier =
     ValueNotifier<List<UserReviewEntry>>(
@@ -1015,15 +1228,25 @@ class PlayedApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Played',
-      theme: ThemeData(
-        scaffoldBackgroundColor: const Color(
-          0xFF2C0016,
-        ), // Koyu bordo background
-      ),
-      home: const WelcomeScreen(),
+    return ValueListenableBuilder<AppThemePalette>(
+      valueListenable: appThemeNotifier,
+      builder: (context, theme, _) {
+        return ValueListenableBuilder<AppLanguage>(
+          valueListenable: appLanguageNotifier,
+          builder: (context, _, _) {
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              title: 'Played',
+              theme: ThemeData(
+                scaffoldBackgroundColor: theme.scaffoldBg,
+                brightness:
+                    theme.isLight ? Brightness.light : Brightness.dark,
+              ),
+              home: const WelcomeScreen(),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -1088,7 +1311,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final theme = appThemeNotifier.value;
+    return Scaffold(
+      backgroundColor: theme.scaffoldBg,
       body: Center(
         child: Hero(
           tag: 'played_logo',
@@ -1097,7 +1322,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             child: Text(
               'played',
               style: TextStyle(
-                color: Color(0xFFE4CBBF),
+                color: theme.primaryText,
                 fontSize: 42,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.5,
@@ -1116,7 +1341,10 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return Scaffold(
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
@@ -1127,14 +1355,14 @@ class LoginScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const Spacer(flex: 2),
-                  const Hero(
+                  Hero(
                     tag: 'played_logo',
                     child: Material(
                       color: Colors.transparent,
                       child: Text(
                         'played',
                         style: TextStyle(
-                          color: Color(0xFFE4CBBF),
+                          color: theme.primaryText,
                           fontSize: 40,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -1143,9 +1371,9 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                   const Spacer(flex: 2),
-                  _buildInputBox('Username / Email'),
+                  _buildInputBox(tr('Username / Email', 'Kullanıcı Adı / E-posta')),
                   const SizedBox(height: 18),
-                  _buildInputBox('Password', isPassword: true),
+                  _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
                   const SizedBox(height: 14),
                   GestureDetector(
                     onTap: () {
@@ -1156,18 +1384,18 @@ class LoginScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    child: const Text.rich(
+                    child: Text.rich(
                       TextSpan(
-                        text: "Don't have an account? ",
+                        text: tr("Don't have an account? ", 'Hesabın yok mu? '),
                         style: TextStyle(
-                          color: Color(0xFF938282),
+                          color: theme.secondaryText,
                           fontSize: 12,
                         ),
                         children: [
                           TextSpan(
-                            text: 'Sign up',
+                            text: tr('Sign up', 'Kayıt ol'),
                             style: TextStyle(
-                              color: Color(0xFFE4CBBF),
+                              color: theme.primaryText,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1176,7 +1404,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 36),
-                  _buildSubmitButton('Submit', () {
+                  _buildSubmitButton(tr('Submit', 'Giriş Yap'), () {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
@@ -1210,7 +1438,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return Scaffold(
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
@@ -1221,23 +1452,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 children: [
                   const Spacer(flex: 2),
-                  const Text(
+                  Text(
                     'played',
                     style: TextStyle(
-                      color: Color(0xFFE4CBBF),
+                      color: theme.primaryText,
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
                     ),
                   ),
                   const Spacer(flex: 2),
-                  _buildInputBox('Username'),
+                  _buildInputBox(tr('Username', 'Kullanıcı Adı')),
                   const SizedBox(height: 15),
-                  _buildInputBox('Email'),
+                  _buildInputBox(tr('Email', 'E-posta')),
                   const SizedBox(height: 15),
-                  _buildInputBox('Password', isPassword: true),
+                  _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
                   const SizedBox(height: 15),
-                  _buildInputBox('Confirm Password', isPassword: true),
+                  _buildInputBox(
+                    tr('Confirm Password', 'Şifreyi Onayla'),
+                    isPassword: true,
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -1247,9 +1481,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         height: 24,
                         child: Checkbox(
                           value: _agreed,
-                          activeColor: const Color(0xFF4F4E80),
-                          side: const BorderSide(
-                            color: Color(0xFF938282),
+                          activeColor: theme.surface,
+                          checkColor: theme.primaryText,
+                          side: BorderSide(
+                            color: theme.secondaryText,
                             width: 1.5,
                           ),
                           shape: RoundedRectangleBorder(
@@ -1260,27 +1495,36 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text.rich(
                           TextSpan(
-                            text: 'I agree to the ',
+                            text: tr(
+                              'I agree to the ',
+                              'Şunları kabul ediyorum: ',
+                            ),
                             style: TextStyle(
-                              color: Color(0xFF938282),
+                              color: theme.secondaryText,
                               fontSize: 10.5,
                             ),
                             children: [
                               TextSpan(
-                                text: 'Terms of Services',
+                                text: tr(
+                                  'Terms of Services',
+                                  'Kullanım Koşulları',
+                                ),
                                 style: TextStyle(
-                                  color: Color(0xFFE4CBBF),
+                                  color: theme.primaryText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              TextSpan(text: ' and '),
+                              TextSpan(text: tr(' and ', ' ve ')),
                               TextSpan(
-                                text: 'Privacy Policy',
+                                text: tr(
+                                  'Privacy Policy',
+                                  'Gizlilik Politikası',
+                                ),
                                 style: TextStyle(
-                                  color: Color(0xFFE4CBBF),
+                                  color: theme.primaryText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1291,7 +1535,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ],
                   ),
                   const SizedBox(height: 30),
-                  _buildSubmitButton('Submit', () {
+                  _buildSubmitButton(tr('Submit', 'Kayıt Ol'), () {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
@@ -1340,6 +1584,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -1349,10 +1595,10 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
             child: Column(
               children: [
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'played',
                   style: TextStyle(
-                    color: Color(0xFFE4CBBF),
+                    color: theme.primaryText,
                     fontSize: 30,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
@@ -1363,7 +1609,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                   children: [
                     Expanded(
                       child: _buildSectionTabButton(
-                        label: 'Trending',
+                        label: tr('Trending', 'Trendler'),
                         isSelected: _selectedSection == 0,
                         onTap: () => setState(() => _selectedSection = 0),
                       ),
@@ -1371,7 +1617,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _buildSectionTabButton(
-                        label: 'Reviews from friends',
+                        label: tr('Reviews from friends', 'Arkadaş yorumları'),
                         isSelected: _selectedSection == 1,
                         onTap: () => setState(() => _selectedSection = 1),
                       ),
@@ -1383,10 +1629,10 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4F4E80).withValues(alpha: 0.18),
+                      color: theme.surface.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: const Color(0xFF4F4E80).withValues(alpha: 0.45),
+                        color: theme.surface.withValues(alpha: 0.5),
                         width: 0.8,
                       ),
                     ),
@@ -1411,6 +1657,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final theme = appThemeNotifier.value;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -1419,13 +1667,13 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF4F4E80)
-              : const Color(0xFF4F4E80).withValues(alpha: 0.22),
+              ? theme.surface
+              : theme.surface.withValues(alpha: 0.22),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFFE4CBBF).withValues(alpha: 0.45)
-                : const Color(0xFF4F4E80).withValues(alpha: 0.45),
+                ? theme.primaryText.withValues(alpha: 0.45)
+                : theme.surface.withValues(alpha: 0.45),
             width: 0.8,
           ),
         ),
@@ -1435,9 +1683,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: isSelected
-                ? const Color(0xFFE4CBBF)
-                : const Color(0xFF938282),
+            color: isSelected ? theme.primaryText : theme.secondaryText,
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
@@ -1447,6 +1693,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
   }
 
   Widget _buildTrendingGrid() {
+    final theme = appThemeNotifier.value;
+
     return GridView.builder(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(12),
@@ -1572,8 +1820,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                 game.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFFE4CBBF),
+                style: TextStyle(
+                  color: theme.primaryText,
                   fontSize: 12.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1583,8 +1831,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                 '${game.year} · ${game.company}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF938282),
+                style: TextStyle(
+                  color: theme.secondaryText,
                   fontSize: 10.5,
                 ),
               ),
@@ -1596,12 +1844,15 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
   }
 
   Widget _buildFriendsReviewsList() {
+    final theme = appThemeNotifier.value;
+    final bool isTr = appLanguageNotifier.value == AppLanguage.tr;
+
     return ListView.separated(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(12),
       itemCount: friendFeedReviews.length,
       separatorBuilder: (_, _) => Divider(
-        color: const Color(0xFF4F4E80).withValues(alpha: 0.4),
+        color: theme.surface.withValues(alpha: 0.45),
         height: 22,
         thickness: 0.7,
       ),
@@ -1636,7 +1887,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                       child: Text(
                         item.friendName[0].toUpperCase(),
                         style: const TextStyle(
-                          color: Color(0xFF2C0016),
+                          color: Color(0xFF1A1A1A),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1651,8 +1902,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                               item.friendName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFFE4CBBF),
+                              style: TextStyle(
+                                color: theme.primaryText,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1660,9 +1911,9 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            item.timeAgo,
-                            style: const TextStyle(
-                              color: Color(0xFF938282),
+                            isTr ? item.timeAgoTr : item.timeAgoEn,
+                            style: TextStyle(
+                              color: theme.secondaryText,
                               fontSize: 10.5,
                             ),
                           ),
@@ -1672,7 +1923,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                     _buildStarRow(
                       rating: item.rating,
                       size: 13,
-                      color: const Color(0xFFFFD54F),
+                      color: theme.starColor,
                     ),
                   ],
                 ),
@@ -1728,8 +1979,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                                   game.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Color(0xFFE4CBBF),
+                                  style: TextStyle(
+                                    color: theme.primaryText,
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1738,8 +1989,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                               const SizedBox(width: 6),
                               Text(
                                 game.year,
-                                style: const TextStyle(
-                                  color: Color(0xFF938282),
+                                style: TextStyle(
+                                  color: theme.secondaryText,
                                   fontSize: 11,
                                 ),
                               ),
@@ -1750,8 +2001,8 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                             item.comment,
                             maxLines: 4,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFE4CBBF),
+                            style: TextStyle(
+                              color: theme.primaryText,
                               fontSize: 11.5,
                               height: 1.4,
                             ),
@@ -1859,6 +2110,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
     final trimmed = _query.trim().toLowerCase();
     final List<GameInfo> displayedGames = trimmed.isEmpty
         ? _recentlySearchedGames
@@ -1877,27 +2129,27 @@ class _SearchScreenState extends State<SearchScreen> {
                 Container(
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4F4E80),
+                    color: theme.surface,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (value) => setState(() => _query = value),
-                    style: const TextStyle(
-                      color: Color(0xFFE4CBBF),
+                    style: TextStyle(
+                      color: theme.primaryText,
                       fontSize: 14,
                     ),
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search,
-                        color: Color(0xFF938282),
+                        color: theme.secondaryText,
                         size: 20,
                       ),
                       suffixIcon: _query.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.close,
-                                color: Color(0xFF938282),
+                                color: theme.secondaryText,
                                 size: 18,
                               ),
                               onPressed: () {
@@ -1906,9 +2158,9 @@ class _SearchScreenState extends State<SearchScreen> {
                               },
                             )
                           : null,
-                      hintText: 'Search',
-                      hintStyle: const TextStyle(
-                        color: Color(0xFF938282),
+                      hintText: tr('Search', 'Ara'),
+                      hintStyle: TextStyle(
+                        color: theme.secondaryText,
                         fontSize: 14,
                       ),
                       border: InputBorder.none,
@@ -1919,10 +2171,10 @@ class _SearchScreenState extends State<SearchScreen> {
                 const SizedBox(height: 18),
                 Text(
                   trimmed.isEmpty
-                      ? 'Recently searched'
-                      : 'Results (${displayedGames.length})',
-                  style: const TextStyle(
-                    color: Color(0xFF938282),
+                      ? tr('Recently searched', 'Son arananlar')
+                      : '${tr('Results', 'Sonuçlar')} (${displayedGames.length})',
+                  style: TextStyle(
+                    color: theme.secondaryText,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1932,21 +2184,24 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4F4E80).withValues(alpha: 0.18),
+                      color: theme.surface.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFF4F4E80).withValues(alpha: 0.45),
+                        color: theme.surface.withValues(alpha: 0.5),
                         width: 0.8,
                       ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: displayedGames.isEmpty
-                          ? const Center(
+                          ? Center(
                               child: Text(
-                                'No matching games found.',
+                                tr(
+                                  'No matching games found.',
+                                  'Eşleşen oyun bulunamadı.',
+                                ),
                                 style: TextStyle(
-                                  color: Color(0xFF938282),
+                                  color: theme.secondaryText,
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -1959,8 +2214,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               ),
                               itemCount: displayedGames.length,
                               separatorBuilder: (_, _) => Divider(
-                                color: const Color(0xFF4F4E80)
-                                    .withValues(alpha: 0.35),
+                                color: theme.surface.withValues(alpha: 0.4),
                                 height: 14,
                                 thickness: 0.6,
                               ),
@@ -1981,6 +2235,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildSearchGameRow(GameInfo game) {
+    final theme = appThemeNotifier.value;
+
     return InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: () => _openGameDetail(game),
@@ -2033,8 +2289,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     game.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFE4CBBF),
+                    style: TextStyle(
+                      color: theme.primaryText,
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
                     ),
@@ -2044,24 +2300,24 @@ class _SearchScreenState extends State<SearchScreen> {
                     '${game.year} · ${game.company}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF938282),
+                    style: TextStyle(
+                      color: theme.secondaryText,
                       fontSize: 11.5,
                     ),
                   ),
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.star,
-                        color: Color(0xFFFFD54F),
+                        color: theme.starColor,
                         size: 13,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         game.averageRating.toStringAsFixed(1),
-                        style: const TextStyle(
-                          color: Color(0xFFE4CBBF),
+                        style: TextStyle(
+                          color: theme.primaryText,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -2071,9 +2327,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
-              color: Color(0xFF938282),
+              color: theme.secondaryText,
               size: 20,
             ),
           ],
@@ -2091,8 +2347,15 @@ class GameDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+    final bannerColors = [
+      game.bannerColors[0],
+      game.bannerColors[1],
+      theme.scaffoldBg,
+    ];
+
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 412),
@@ -2109,7 +2372,7 @@ class GameDetailScreen extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: game.bannerColors,
+                        colors: bannerColors,
                       ),
                     ),
                     child: SafeArea(
@@ -2148,8 +2411,8 @@ class GameDetailScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     game.title,
-                                    style: const TextStyle(
-                                      color: Color(0xFFE4CBBF),
+                                    style: TextStyle(
+                                      color: theme.primaryText,
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -2157,16 +2420,16 @@ class GameDetailScreen extends StatelessWidget {
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.star,
-                                        color: Color(0xFFFFD54F),
+                                        color: theme.starColor,
                                         size: 16,
                                       ),
                                       const SizedBox(width: 3),
                                       Text(
                                         game.averageRating.toStringAsFixed(1),
-                                        style: const TextStyle(
-                                          color: Color(0xFFE4CBBF),
+                                        style: TextStyle(
+                                          color: theme.primaryText,
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -2178,8 +2441,8 @@ class GameDetailScreen extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 '${game.year} · ${game.company}',
-                                style: const TextStyle(
-                                  color: Color(0xFF938282),
+                                style: TextStyle(
+                                  color: theme.secondaryText,
                                   fontSize: 12,
                                 ),
                               ),
@@ -2195,7 +2458,7 @@ class GameDetailScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.55),
+                                color: Colors.black.withValues(alpha: 0.45),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -2236,10 +2499,10 @@ class GameDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Game Details',
+                      Text(
+                        tr('Game Details', 'Oyun Detayları'),
                         style: TextStyle(
-                          color: Color(0xFFE4CBBF),
+                          color: theme.primaryText,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -2247,8 +2510,8 @@ class GameDetailScreen extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         game.description,
-                        style: const TextStyle(
-                          color: Color(0xFF938282),
+                        style: TextStyle(
+                          color: theme.secondaryText,
                           fontSize: 12,
                           height: 1.45,
                         ),
@@ -2277,8 +2540,8 @@ class GameDetailScreen extends StatelessWidget {
                               );
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF4F4E80),
-                              foregroundColor: const Color(0xFFE4CBBF),
+                              backgroundColor: theme.surface,
+                              foregroundColor: theme.primaryText,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 32,
                               ),
@@ -2287,18 +2550,18 @@ class GameDetailScreen extends StatelessWidget {
                               ),
                               elevation: 0,
                             ),
-                            child: const Text(
-                              'Rate or log',
-                              style: TextStyle(fontSize: 12.5),
+                            child: Text(
+                              tr('Rate or log', 'Puanla veya kaydet'),
+                              style: const TextStyle(fontSize: 12.5),
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 20),
-                      const Text(
-                        'User Reviews',
+                      Text(
+                        tr('User Reviews', 'Kullanıcı Yorumları'),
                         style: TextStyle(
-                          color: Color(0xFFE4CBBF),
+                          color: theme.primaryText,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -2308,12 +2571,10 @@ class GameDetailScreen extends StatelessWidget {
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 14),
                           decoration: BoxDecoration(
-                            color:
-                                const Color(0xFF4F4E80).withValues(alpha: 0.18),
+                            color: theme.surface.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFF4F4E80)
-                                  .withValues(alpha: 0.45),
+                              color: theme.surface.withValues(alpha: 0.5),
                               width: 0.8,
                             ),
                           ),
@@ -2357,6 +2618,8 @@ class GameDetailScreen extends StatelessWidget {
     required double rating,
     required String comment,
   }) {
+    final theme = appThemeNotifier.value;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 14.0),
       child: Row(
@@ -2365,8 +2628,8 @@ class GameDetailScreen extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: const BoxDecoration(
-              color: Color(0xFFD9D9D9),
+            decoration: BoxDecoration(
+              color: theme.secondaryText.withValues(alpha: 0.45),
               shape: BoxShape.circle,
             ),
           ),
@@ -2381,8 +2644,8 @@ class GameDetailScreen extends StatelessWidget {
                       child: Text(
                         username,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFE4CBBF),
+                        style: TextStyle(
+                          color: theme.primaryText,
                           fontSize: 12.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -2392,15 +2655,15 @@ class GameDetailScreen extends StatelessWidget {
                     _buildStarRow(
                       rating: rating,
                       size: 13,
-                      color: const Color(0xFFE4CBBF),
+                      color: theme.starColor,
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   comment,
-                  style: const TextStyle(
-                    color: Color(0xFF938282),
+                  style: TextStyle(
+                    color: theme.secondaryText,
                     fontSize: 11.5,
                     height: 1.35,
                   ),
@@ -2414,7 +2677,7 @@ class GameDetailScreen extends StatelessWidget {
   }
 }
 
-// 7. EKRAN: LOG / EDIT REVIEW SCREEN (412x917 - No scrolling, Played / Like / Wishlist)
+// 7. EKRAN: LOG / EDIT REVIEW SCREEN (412x917 - Played / Like / Wishlist senkronize)
 class LogScreen extends StatefulWidget {
   final GameInfo game;
   final UserReviewEntry? existingReview;
@@ -2440,9 +2703,13 @@ class _LogScreenState extends State<LogScreen> {
   void initState() {
     super.initState();
     final existing = widget.existingReview;
-    _isPlayed = existing?.isPlayed ?? false;
-    _isLiked = existing?.isLiked ?? false;
-    _isWishlist = existing?.isWishlist ?? false;
+    final lib = userLibraryNotifier.value;
+    _isPlayed = existing?.isPlayed ?? lib.isPlayed(widget.game);
+    _isLiked = existing?.isLiked ?? lib.isLiked(widget.game);
+    _isWishlist = existing?.isWishlist ?? lib.isWishlist(widget.game);
+    if (_isWishlist) {
+      _isPlayed = false;
+    }
     _selectedRating = existing?.rating ?? 0.0;
     _reviewController = TextEditingController(text: existing?.comment ?? '');
   }
@@ -2454,6 +2721,13 @@ class _LogScreenState extends State<LogScreen> {
   }
 
   void _saveLog() {
+    updateGameLibraryStatus(
+      game: widget.game,
+      isPlayed: _isPlayed,
+      isLiked: _isLiked,
+      isWishlist: _isWishlist,
+    );
+
     final trimmedComment = _reviewController.text.trim();
     if (_selectedRating > 0.0 || trimmedComment.isNotEmpty) {
       final updatedEntry = UserReviewEntry(
@@ -2483,11 +2757,17 @@ class _LogScreenState extends State<LogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
     final game = widget.game;
     final bool isEditing = widget.existingReview != null;
+    final bannerColors = [
+      game.bannerColors[0],
+      game.bannerColors[1],
+      theme.scaffoldBg,
+    ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: Center(
         child: ConstrainedBox(
@@ -2504,7 +2784,7 @@ class _LogScreenState extends State<LogScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: game.bannerColors,
+                        colors: bannerColors,
                       ),
                     ),
                     child: SafeArea(
@@ -2538,8 +2818,8 @@ class _LogScreenState extends State<LogScreen> {
                             children: [
                               Text(
                                 game.title,
-                                style: const TextStyle(
-                                  color: Color(0xFFE4CBBF),
+                                style: TextStyle(
+                                  color: theme.primaryText,
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -2547,8 +2827,8 @@ class _LogScreenState extends State<LogScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 '${game.year} · ${game.company}',
-                                style: const TextStyle(
-                                  color: Color(0xFF938282),
+                                style: TextStyle(
+                                  color: theme.secondaryText,
                                   fontSize: 12,
                                 ),
                               ),
@@ -2564,7 +2844,7 @@ class _LogScreenState extends State<LogScreen> {
                             borderRadius: BorderRadius.circular(6),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.55),
+                                color: Colors.black.withValues(alpha: 0.45),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -2608,14 +2888,19 @@ class _LogScreenState extends State<LogScreen> {
                       icon: _isPlayed
                           ? Icons.sports_esports
                           : Icons.sports_esports_outlined,
-                      label: 'Played',
+                      label: tr('Played', 'Oynandı'),
                       isActive: _isPlayed,
                       activeColor: const Color(0xFF4CAF50),
-                      onTap: () => setState(() => _isPlayed = !_isPlayed),
+                      onTap: () => setState(() {
+                        _isPlayed = !_isPlayed;
+                        if (_isPlayed) {
+                          _isWishlist = false;
+                        }
+                      }),
                     ),
                     _buildActionIcon(
                       icon: _isLiked ? Icons.favorite : Icons.favorite_border,
-                      label: 'Like',
+                      label: tr('Like', 'Beğen'),
                       isActive: _isLiked,
                       activeColor: const Color(0xFFFF6B35),
                       onTap: () => setState(() => _isLiked = !_isLiked),
@@ -2624,17 +2909,22 @@ class _LogScreenState extends State<LogScreen> {
                       icon: _isWishlist
                           ? Icons.check_circle
                           : Icons.add_circle_outline,
-                      label: 'Wishlist',
+                      label: tr('Wishlist', 'İstek Listesi'),
                       isActive: _isWishlist,
-                      activeColor: const Color(0xFF64B5F6),
-                      onTap: () => setState(() => _isWishlist = !_isWishlist),
+                      activeColor: const Color(0xFF3B82F6),
+                      onTap: () => setState(() {
+                        _isWishlist = !_isWishlist;
+                        if (_isWishlist) {
+                          _isPlayed = false;
+                        }
+                      }),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 18),
-              const Divider(
-                color: Color(0xFF4F4E80),
+              Divider(
+                color: theme.surface,
                 thickness: 0.6,
                 indent: 24,
                 endIndent: 24,
@@ -2651,13 +2941,13 @@ class _LogScreenState extends State<LogScreen> {
                   Color starColor;
                   if (_selectedRating >= fullValue) {
                     starIcon = Icons.star;
-                    starColor = const Color(0xFFFFD54F);
+                    starColor = theme.starColor;
                   } else if (_selectedRating >= halfValue) {
                     starIcon = Icons.star_half;
-                    starColor = const Color(0xFFFFD54F);
+                    starColor = theme.starColor;
                   } else {
                     starIcon = Icons.star_border;
-                    starColor = const Color(0xFFE4CBBF);
+                    starColor = theme.primaryText;
                   }
 
                   return Padding(
@@ -2685,12 +2975,14 @@ class _LogScreenState extends State<LogScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                _selectedRating == 0.0 ? 'Rate' : '$_selectedRating / 5',
-                style: const TextStyle(color: Color(0xFF938282), fontSize: 11),
+                _selectedRating == 0.0
+                    ? tr('Rate', 'Puanla')
+                    : '$_selectedRating / 5',
+                style: TextStyle(color: theme.secondaryText, fontSize: 11),
               ),
               const SizedBox(height: 14),
-              const Divider(
-                color: Color(0xFF4F4E80),
+              Divider(
+                color: theme.surface,
                 thickness: 0.6,
                 indent: 24,
                 endIndent: 24,
@@ -2701,11 +2993,11 @@ class _LogScreenState extends State<LogScreen> {
                 child: TextField(
                   controller: _reviewController,
                   maxLines: 4,
-                  style: const TextStyle(color: Color(0xFFE4CBBF), fontSize: 13),
-                  decoration: const InputDecoration(
-                    hintText: 'Add review...',
+                  style: TextStyle(color: theme.primaryText, fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: tr('Add review...', 'Yorum ekle...'),
                     hintStyle: TextStyle(
-                      color: Color(0xFF938282),
+                      color: theme.secondaryText,
                       fontSize: 12.5,
                     ),
                     border: InputBorder.none,
@@ -2713,7 +3005,10 @@ class _LogScreenState extends State<LogScreen> {
                 ),
               ),
               const Spacer(flex: 1),
-              _buildSubmitButton(isEditing ? 'Save' : 'Submit', _saveLog),
+              _buildSubmitButton(
+                isEditing ? tr('Save', 'Kaydet') : tr('Submit', 'Gönder'),
+                _saveLog,
+              ),
               const Spacer(flex: 2),
             ],
           ),
@@ -2730,6 +3025,8 @@ class _LogScreenState extends State<LogScreen> {
     required Color activeColor,
     required VoidCallback onTap,
   }) {
+    final theme = appThemeNotifier.value;
+
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -2737,13 +3034,13 @@ class _LogScreenState extends State<LogScreen> {
           Icon(
             icon,
             size: 32,
-            color: isActive ? activeColor : const Color(0xFFE4CBBF),
+            color: isActive ? activeColor : theme.primaryText,
           ),
           const SizedBox(height: 6),
           Text(
             label,
             style: TextStyle(
-              color: isActive ? activeColor : const Color(0xFF938282),
+              color: isActive ? activeColor : theme.secondaryText,
               fontSize: 11,
             ),
           ),
@@ -2753,30 +3050,14 @@ class _LogScreenState extends State<LogScreen> {
   }
 }
 
-// 8. EKRAN: PROFILE (412x1319 - Vertical Scrolling, Favorite games & Played recently GOTY oyunlarla dolu)
+// 8. EKRAN: PROFILE (412x1319 - Sağ üstte profil düzenleme + Menüde App Settings)
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  static const List<GameInfo> _favoriteGames = [
-    sekiroGame,
-    eldenRingGame,
-    baldursGate3Game,
-    witcher3Game,
-    fortniteGame,
-    lolGame,
-  ];
-
-  static const List<GameInfo> _playedRecentlyGames = [
-    blackMythWukongGame,
-    sekiroGame,
-    hadesGame,
-    cyberpunkGame,
-    lolGame,
-    hollowKnightGame,
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -2791,10 +3072,10 @@ class ProfileScreen extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.topRight,
                     child: IconButton(
-                      tooltip: 'Edit Profile',
-                      icon: const Icon(
+                      tooltip: tr('Edit Profile', 'Profili Düzenle'),
+                      icon: Icon(
                         Icons.edit_outlined,
-                        color: Color(0xFFE4CBBF),
+                        color: theme.primaryText,
                         size: 22,
                       ),
                       onPressed: () {
@@ -2814,131 +3095,158 @@ class ProfileScreen extends StatelessWidget {
                     return ValueListenableBuilder<List<UserReviewEntry>>(
                       valueListenable: userReviewsNotifier,
                       builder: (context, reviews, _) {
-                        final int totalReviewsCount = 51 + reviews.length;
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 112,
-                                  height: 112,
-                                  decoration: BoxDecoration(
-                                    color: profile.avatarColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: profile.avatarIcon != null
-                                      ? Icon(
-                                          profile.avatarIcon,
-                                          size: 52,
-                                          color: const Color(0xFF2C0016),
-                                        )
-                                      : null,
+                        return ValueListenableBuilder<UserLibraryState>(
+                          valueListenable: userLibraryNotifier,
+                          builder: (context, library, _) {
+                            final int totalGamesCount =
+                                113 + library.playedGames.length;
+                            final int totalReviewsCount = 51 + reviews.length;
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24.0,
                                 ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  profile.username,
-                                  style: const TextStyle(
-                                    color: Color(0xFFE4CBBF),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  profile.bio,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFF938282),
-                                    fontSize: 11.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                child: Column(
                                   children: [
-                                    _buildStatChip('120 games'),
-                                    const SizedBox(width: 24),
-                                    _buildStatChip('$totalReviewsCount reviews'),
+                                    Container(
+                                      width: 112,
+                                      height: 112,
+                                      decoration: BoxDecoration(
+                                        color: profile.avatarColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: profile.avatarIcon != null
+                                          ? Icon(
+                                              profile.avatarIcon,
+                                              size: 52,
+                                              color: const Color(0xFF2C0016),
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      profile.username,
+                                      style: TextStyle(
+                                        color: theme.primaryText,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      profile.bio,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: theme.secondaryText,
+                                        fontSize: 11.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        _buildStatChip(
+                                          '$totalGamesCount ${tr('games', 'oyun')}',
+                                        ),
+                                        const SizedBox(width: 24),
+                                        _buildStatChip(
+                                          '$totalReviewsCount ${tr('reviews', 'inceleme')}',
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          },
                         );
                       },
                     );
                   },
                 ),
                 const SizedBox(height: 36),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    'Favorite games',
+                    tr('Favorite games', 'Favori oyunlar'),
                     style: TextStyle(
-                      color: Color(0xFF938282),
+                      color: theme.secondaryText,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                  height: 165,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    itemCount: _favoriteGames.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (context, index) {
-                      final game = _favoriteGames[index];
-                      return _buildGamePosterCard(
-                        context: context,
-                        game: game,
-                        fontSize: _posterTitleFontSize(game.posterTitle),
-                      );
-                    },
-                  ),
+                ValueListenableBuilder<UserLibraryState>(
+                  valueListenable: userLibraryNotifier,
+                  builder: (context, library, _) {
+                    return SizedBox(
+                      height: 165,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                        itemCount: library.favoriteGames.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final game = library.favoriteGames[index];
+                          return _buildGamePosterCard(
+                            context: context,
+                            game: game,
+                            fontSize: _posterTitleFontSize(game.posterTitle),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 32),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
-                    'Played recently',
+                    tr('Played recently', 'Son oynananlar'),
                     style: TextStyle(
-                      color: Color(0xFF938282),
+                      color: theme.secondaryText,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                  height: 165,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    itemCount: _playedRecentlyGames.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (context, index) {
-                      final game = _playedRecentlyGames[index];
-                      return _buildGamePosterCard(
-                        context: context,
-                        game: game,
-                        fontSize: _posterTitleFontSize(game.posterTitle),
-                      );
-                    },
-                  ),
+                ValueListenableBuilder<UserLibraryState>(
+                  valueListenable: userLibraryNotifier,
+                  builder: (context, library, _) {
+                    final recentWithoutWishlist = library.playedRecentlyGames
+                        .where((game) => !library.isWishlist(game))
+                        .toList();
+                    return SizedBox(
+                      height: 165,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                        itemCount: recentWithoutWishlist.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final game = recentWithoutWishlist[index];
+                          return _buildGamePosterCard(
+                            context: context,
+                            game: game,
+                            fontSize: _posterTitleFontSize(game.posterTitle),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 44),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
-                _buildMenuRow('My Games', () {
+                _buildMenuRow(tr('My Games', 'Oyunlarım'), () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -2946,12 +3254,12 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   );
                 }),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
-                _buildMenuRow('Followers', () {
+                _buildMenuRow(tr('Followers', 'Takipçiler'), () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -2959,12 +3267,12 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   );
                 }),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
-                _buildMenuRow('Following', () {
+                _buildMenuRow(tr('Following', 'Takip Edilenler'), () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -2972,12 +3280,12 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   );
                 }),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
-                _buildMenuRow('Reviews', () {
+                _buildMenuRow(tr('Reviews', 'İncelemeler'), () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -2985,8 +3293,21 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   );
                 }),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
+                  thickness: 0.5,
+                  height: 1,
+                ),
+                _buildMenuRow(tr('App Settings', 'Uygulama Ayarları'), () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AppSettingsScreen(),
+                    ),
+                  );
+                }),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
@@ -3000,16 +3321,18 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildStatChip(String label) {
+    final theme = appThemeNotifier.value;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFF4F4E80),
+        color: theme.surface,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFF938282),
+        style: TextStyle(
+          color: theme.primaryText,
           fontSize: 11.5,
           fontWeight: FontWeight.w500,
         ),
@@ -3018,6 +3341,8 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildMenuRow(String title, VoidCallback onTap) {
+    final theme = appThemeNotifier.value;
+
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -3027,10 +3352,277 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(color: Color(0xFF938282), fontSize: 13.5),
+              style: TextStyle(color: theme.secondaryText, fontSize: 13.5),
             ),
-            const Icon(Icons.chevron_right, color: Color(0xFF938282), size: 20),
+            Icon(Icons.chevron_right, color: theme.secondaryText, size: 20),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// UYGULAMA AYARLARI EKRANI (Tema Seçici, Dil Seçici ve Log Out)
+class AppSettingsScreen extends StatelessWidget {
+  const AppSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+    final currentLang = appLanguageNotifier.value;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBg,
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 412),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12.0),
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.arrow_back_ios_new,
+                            color: theme.primaryText,
+                            size: 18,
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      tr('App Settings', 'Uygulama Ayarları'),
+                      style: TextStyle(
+                        color: theme.primaryText,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('Theme & Color Palette', 'Tema ve Renk Paleti'),
+                          style: TextStyle(
+                            color: theme.secondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ...allAppThemes.map((palette) {
+                          final bool isSelected = palette.id == theme.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10.0),
+                            child: GestureDetector(
+                              onTap: () {
+                                appThemeNotifier.value = palette;
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? theme.surface
+                                      : theme.surface.withValues(alpha: 0.22),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? theme.primaryText
+                                        : theme.surface.withValues(alpha: 0.45),
+                                    width: isSelected ? 1.3 : 0.8,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    _buildPalettePreview(palette),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Text(
+                                        palette.displayName,
+                                        style: TextStyle(
+                                          color: theme.primaryText,
+                                          fontSize: 13.5,
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      isSelected
+                                          ? Icons.check_circle
+                                          : Icons.radio_button_unchecked,
+                                      color: isSelected
+                                          ? theme.starColor
+                                          : theme.secondaryText,
+                                      size: 20,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: 22),
+                        Text(
+                          tr('Language', 'Uygulama Dili'),
+                          style: TextStyle(
+                            color: theme.secondaryText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildLanguageOption(
+                                label: 'English',
+                                isSelected: currentLang == AppLanguage.en,
+                                onTap: () {
+                                  appLanguageNotifier.value = AppLanguage.en;
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildLanguageOption(
+                                label: 'Türkçe',
+                                isSelected: currentLang == AppLanguage.tr,
+                                onTap: () {
+                                  appLanguageNotifier.value = AppLanguage.tr;
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 36),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 44,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              mainTabNotifier.value = 0;
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const LoginScreen(),
+                                ),
+                                (route) => false,
+                              );
+                            },
+                            icon: const Icon(Icons.logout, size: 18),
+                            label: Text(
+                              tr('Log Out', 'Çıkış Yap'),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFB91C1C),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              elevation: 0,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+    );
+  }
+
+  Widget _buildPalettePreview(AppThemePalette palette) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildColorDot(palette.scaffoldBg),
+        const SizedBox(width: 4),
+        _buildColorDot(palette.surface),
+        const SizedBox(width: 4),
+        _buildColorDot(palette.primaryText),
+      ],
+    );
+  }
+
+  Widget _buildColorDot(Color color) {
+    return Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: Colors.black.withValues(alpha: 0.25),
+          width: 0.8,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageOption({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final theme = appThemeNotifier.value;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 44,
+        decoration: BoxDecoration(
+          color: isSelected
+              ? theme.surface
+              : theme.surface.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected
+                ? theme.primaryText
+                : theme.surface.withValues(alpha: 0.45),
+            width: isSelected ? 1.3 : 0.8,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? theme.primaryText : theme.secondaryText,
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
         ),
       ),
     );
@@ -3094,8 +3686,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
@@ -3112,19 +3706,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new,
-                            color: Color(0xFFE4CBBF),
+                            color: theme.primaryText,
                             size: 18,
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
                     ),
-                    const Text(
-                      'Edit Profile',
+                    Text(
+                      tr('Edit Profile', 'Profili Düzenle'),
                       style: TextStyle(
-                        color: Color(0xFFE4CBBF),
+                        color: theme.primaryText,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3157,16 +3751,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         width: 30,
                         height: 30,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4F4E80),
+                          color: theme.surface,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFF2C0016),
+                            color: theme.scaffoldBg,
                             width: 2,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.camera_alt_outlined,
-                          color: Color(0xFFE4CBBF),
+                          color: theme.primaryText,
                           size: 15,
                         ),
                       ),
@@ -3195,7 +3789,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           shape: BoxShape.circle,
                           border: isSelected
                               ? Border.all(
-                                  color: const Color(0xFFFFD54F),
+                                  color: theme.starColor,
                                   width: 2.2,
                                 )
                               : null,
@@ -3217,10 +3811,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Username',
+                      Text(
+                        tr('Username', 'Kullanıcı Adı'),
                         style: TextStyle(
-                          color: Color(0xFF938282),
+                          color: theme.secondaryText,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -3229,23 +3823,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       Container(
                         height: 46,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4F4E80),
+                          color: theme.surface,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: TextField(
                           controller: _usernameController,
-                          style: const TextStyle(
-                            color: Color(0xFFE4CBBF),
+                          style: TextStyle(
+                            color: theme.primaryText,
                             fontSize: 14,
                           ),
-                          decoration: const InputDecoration(
-                            hintText: 'Username',
+                          decoration: InputDecoration(
+                            hintText: tr('Username', 'Kullanıcı Adı'),
                             hintStyle: TextStyle(
-                              color: Color(0xFF938282),
+                              color: theme.secondaryText,
                               fontSize: 13,
                             ),
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 12,
                             ),
@@ -3253,10 +3847,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const Text(
-                        'Bio',
+                      Text(
+                        tr('Bio', 'Biyografi'),
                         style: TextStyle(
-                          color: Color(0xFF938282),
+                          color: theme.secondaryText,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -3264,24 +3858,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 8),
                       Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4F4E80),
+                          color: theme.surface,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: TextField(
                           controller: _bioController,
                           maxLines: 3,
-                          style: const TextStyle(
-                            color: Color(0xFFE4CBBF),
+                          style: TextStyle(
+                            color: theme.primaryText,
                             fontSize: 13,
                           ),
-                          decoration: const InputDecoration(
-                            hintText: 'Write a short bio...',
+                          decoration: InputDecoration(
+                            hintText: tr(
+                              'Write a short bio...',
+                              'Kısa bir biyografi yaz...',
+                            ),
                             hintStyle: TextStyle(
-                              color: Color(0xFF938282),
+                              color: theme.secondaryText,
                               fontSize: 13,
                             ),
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 12,
                             ),
@@ -3292,7 +3889,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
                 const Spacer(flex: 1),
-                _buildSubmitButton('Save', _saveProfile),
+                _buildSubmitButton(tr('Save', 'Kaydet'), _saveProfile),
                 const Spacer(flex: 2),
               ],
             ),
@@ -3304,92 +3901,81 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 }
 
-// 9. EKRAN: MY GAMES (412x917 - Played / Wishlist / Likes tamamen dolu)
+// 9. EKRAN: MY GAMES (412x917 - Wishlist oyunları Played kısmında yer almaz)
 class MyGamesScreen extends StatelessWidget {
   const MyGamesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 412),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-                Stack(
-                  alignment: Alignment.center,
+            child: ValueListenableBuilder<UserLibraryState>(
+              valueListenable: userLibraryNotifier,
+              builder: (context, library, _) {
+                final playedWithoutWishlist = library.playedGames
+                    .where((game) => !library.isWishlist(game))
+                    .toList();
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back_ios_new,
-                            color: Color(0xFFE4CBBF),
-                            size: 18,
+                    const SizedBox(height: 16),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 12.0),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: theme.primaryText,
+                                size: 18,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ),
-                          onPressed: () => Navigator.pop(context),
                         ),
-                      ),
+                        Text(
+                          tr('My Games', 'Oyunlarım'),
+                          style: TextStyle(
+                            color: theme.primaryText,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Text(
-                      'My Games',
-                      style: TextStyle(
-                        color: Color(0xFFE4CBBF),
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    const Spacer(flex: 1),
+                    _buildGameCategorySection(
+                      context: context,
+                      title: tr('Played', 'Oynananlar'),
+                      games: playedWithoutWishlist,
                     ),
+                    const Spacer(flex: 1),
+                    _buildGameCategorySection(
+                      context: context,
+                      title: tr('Wishlist', 'İstek Listesi'),
+                      games: library.wishlistGames,
+                    ),
+                    const Spacer(flex: 1),
+                    _buildGameCategorySection(
+                      context: context,
+                      title: tr('Likes', 'Beğenilenler'),
+                      games: library.likedGames,
+                    ),
+                    const Spacer(flex: 1),
                   ],
-                ),
-                const Spacer(flex: 1),
-                _buildGameCategorySection(
-                  context: context,
-                  title: 'Played',
-                  games: const [
-                    fortniteGame,
-                    sekiroGame,
-                    eldenRingGame,
-                    baldursGate3Game,
-                    witcher3Game,
-                    godOfWarGame,
-                    lolGame,
-                  ],
-                ),
-                const Spacer(flex: 1),
-                _buildGameCategorySection(
-                  context: context,
-                  title: 'Wishlist',
-                  games: const [
-                    blackMythWukongGame,
-                    redDead2Game,
-                    itTakesTwoGame,
-                    cyberpunkGame,
-                    hollowKnightGame,
-                    hadesGame,
-                  ],
-                ),
-                const Spacer(flex: 1),
-                _buildGameCategorySection(
-                  context: context,
-                  title: 'Likes',
-                  games: const [
-                    sekiroGame,
-                    eldenRingGame,
-                    baldursGate3Game,
-                    witcher3Game,
-                    hadesGame,
-                    portal2Game,
-                  ],
-                ),
-                const Spacer(flex: 1),
-              ],
+                );
+              },
             ),
           ),
         ),
@@ -3403,6 +3989,8 @@ class MyGamesScreen extends StatelessWidget {
     required String title,
     required List<GameInfo> games,
   }) {
+    final theme = appThemeNotifier.value;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3410,8 +3998,8 @@ class MyGamesScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Text(
             title,
-            style: const TextStyle(
-              color: Color(0xFF938282),
+            style: TextStyle(
+              color: theme.secondaryText,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -3449,6 +4037,7 @@ class FollowersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
     final followers = [
       'username1',
       'username2',
@@ -3458,7 +4047,7 @@ class FollowersScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
@@ -3475,19 +4064,19 @@ class FollowersScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new,
-                            color: Color(0xFFE4CBBF),
+                            color: theme.primaryText,
                             size: 18,
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
                     ),
-                    const Text(
-                      'Followers',
+                    Text(
+                      tr('Followers', 'Takipçiler'),
                       style: TextStyle(
-                        color: Color(0xFFE4CBBF),
+                        color: theme.primaryText,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3495,8 +4084,8 @@ class FollowersScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
@@ -3513,16 +4102,17 @@ class FollowersScreen extends StatelessWidget {
                             Container(
                               width: 46,
                               height: 46,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFD9D9D9),
+                              decoration: BoxDecoration(
+                                color:
+                                    theme.secondaryText.withValues(alpha: 0.45),
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 22),
                             Text(
                               user,
-                              style: const TextStyle(
-                                color: Color(0xFFE4CBBF),
+                              style: TextStyle(
+                                color: theme.primaryText,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3530,8 +4120,8 @@ class FollowersScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Divider(
-                        color: Color(0xFF938282),
+                      Divider(
+                        color: theme.secondaryText,
                         thickness: 0.5,
                         height: 1,
                       ),
@@ -3555,6 +4145,7 @@ class FollowingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
     final following = [
       'username1',
       'username2',
@@ -3564,7 +4155,7 @@ class FollowingScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
@@ -3581,19 +4172,19 @@ class FollowingScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new,
-                            color: Color(0xFFE4CBBF),
+                            color: theme.primaryText,
                             size: 18,
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
                     ),
-                    const Text(
-                      'Following',
+                    Text(
+                      tr('Following', 'Takip Edilenler'),
                       style: TextStyle(
-                        color: Color(0xFFE4CBBF),
+                        color: theme.primaryText,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3601,8 +4192,8 @@ class FollowingScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const Divider(
-                  color: Color(0xFF938282),
+                Divider(
+                  color: theme.secondaryText,
                   thickness: 0.5,
                   height: 1,
                 ),
@@ -3619,16 +4210,17 @@ class FollowingScreen extends StatelessWidget {
                             Container(
                               width: 46,
                               height: 46,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFD9D9D9),
+                              decoration: BoxDecoration(
+                                color:
+                                    theme.secondaryText.withValues(alpha: 0.45),
                                 shape: BoxShape.circle,
                               ),
                             ),
                             const SizedBox(width: 22),
                             Text(
                               user,
-                              style: const TextStyle(
-                                color: Color(0xFFE4CBBF),
+                              style: TextStyle(
+                                color: theme.primaryText,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -3636,8 +4228,8 @@ class FollowingScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Divider(
-                        color: Color(0xFF938282),
+                      Divider(
+                        color: theme.secondaryText,
                         thickness: 0.5,
                         height: 1,
                       ),
@@ -3661,8 +4253,10 @@ class ReviewsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF2C0016),
+      backgroundColor: theme.scaffoldBg,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Center(
@@ -3680,19 +4274,19 @@ class ReviewsScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new,
-                            color: Color(0xFFE4CBBF),
+                            color: theme.primaryText,
                             size: 18,
                           ),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
                     ),
-                    const Text(
-                      'Reviews',
+                    Text(
+                      tr('Reviews', 'İncelemeler'),
                       style: TextStyle(
-                        color: Color(0xFFE4CBBF),
+                        color: theme.primaryText,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
@@ -3739,6 +4333,7 @@ class ReviewsScreen extends StatelessWidget {
     required UserReviewEntry entry,
     required double posterFontSize,
   }) {
+    final theme = appThemeNotifier.value;
     final game = entry.game;
 
     return Column(
@@ -3762,8 +4357,8 @@ class ReviewsScreen extends StatelessWidget {
                       child: Text(
                         game.title,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFE4CBBF),
+                        style: TextStyle(
+                          color: theme.primaryText,
                           fontSize: 13.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -3772,8 +4367,8 @@ class ReviewsScreen extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       game.year,
-                      style: const TextStyle(
-                        color: Color(0xFF938282),
+                      style: TextStyle(
+                        color: theme.secondaryText,
                         fontSize: 12,
                       ),
                     ),
@@ -3794,21 +4389,22 @@ class ReviewsScreen extends StatelessWidget {
                   ),
                 );
               },
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.edit_outlined,
-                      color: Color(0xFFE4CBBF),
+                      color: theme.primaryText,
                       size: 15,
                     ),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
-                      'Edit',
+                      tr('Edit', 'Düzenle'),
                       style: TextStyle(
-                        color: Color(0xFFE4CBBF),
+                        color: theme.primaryText,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                       ),
@@ -3823,7 +4419,7 @@ class ReviewsScreen extends StatelessWidget {
         _buildStarRow(
           rating: entry.rating,
           size: 14,
-          color: const Color(0xFFE4CBBF),
+          color: theme.starColor,
         ),
         const SizedBox(height: 10),
         GestureDetector(
@@ -3880,8 +4476,8 @@ class ReviewsScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4.0),
                   child: Text(
                     entry.comment,
-                    style: const TextStyle(
-                      color: Color(0xFFE4CBBF),
+                    style: TextStyle(
+                      color: theme.primaryText,
                       fontSize: 12,
                       height: 1.45,
                     ),
@@ -3913,6 +4509,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = appThemeNotifier.value;
     final pages = [
       const FeedHomeScreen(),
       const SearchScreen(),
@@ -3923,12 +4520,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       valueListenable: mainTabNotifier,
       builder: (context, selectedIndex, _) {
         return Scaffold(
+          backgroundColor: theme.scaffoldBg,
           resizeToAvoidBottomInset: false,
           body: pages[selectedIndex],
           bottomNavigationBar: BottomNavigationBar(
-            backgroundColor: const Color(0xFF2C0016),
-            selectedItemColor: const Color(0xFFE4CBBF),
-            unselectedItemColor: const Color(0xFF938282),
+            backgroundColor: theme.scaffoldBg,
+            selectedItemColor: theme.primaryText,
+            unselectedItemColor: theme.secondaryText,
             showSelectedLabels: false,
             showUnselectedLabels: false,
             elevation: 0,
@@ -3956,10 +4554,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 }
 
 Widget _buildSubScreenBottomNav(BuildContext context, int currentIndex) {
+  final theme = appThemeNotifier.value;
+
   return BottomNavigationBar(
-    backgroundColor: const Color(0xFF2C0016),
-    selectedItemColor: const Color(0xFFE4CBBF),
-    unselectedItemColor: const Color(0xFF938282),
+    backgroundColor: theme.scaffoldBg,
+    selectedItemColor: theme.primaryText,
+    unselectedItemColor: theme.secondaryText,
     showSelectedLabels: false,
     showUnselectedLabels: false,
     elevation: 0,
@@ -4060,18 +4660,20 @@ Widget _buildGamePosterCard({
 }
 
 Widget _buildInputBox(String hint, {bool isPassword = false}) {
+  final theme = appThemeNotifier.value;
+
   return Container(
     height: 46,
     decoration: BoxDecoration(
-      color: const Color(0xFF4F4E80),
+      color: theme.surface,
       borderRadius: BorderRadius.circular(10),
     ),
     child: TextField(
       obscureText: isPassword,
-      style: const TextStyle(color: Color(0xFFE4CBBF), fontSize: 14),
+      style: TextStyle(color: theme.primaryText, fontSize: 14),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xFF938282), fontSize: 13),
+        hintStyle: TextStyle(color: theme.secondaryText, fontSize: 13),
         border: InputBorder.none,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -4083,13 +4685,15 @@ Widget _buildInputBox(String hint, {bool isPassword = false}) {
 }
 
 Widget _buildSubmitButton(String text, VoidCallback onPressed) {
+  final theme = appThemeNotifier.value;
+
   return SizedBox(
     height: 36,
     child: ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF4F4E80),
-        foregroundColor: const Color(0xFFE4CBBF),
+        backgroundColor: theme.surface,
+        foregroundColor: theme.primaryText,
         padding: const EdgeInsets.symmetric(horizontal: 28),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         elevation: 0,
