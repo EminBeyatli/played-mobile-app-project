@@ -5,15 +5,71 @@ import 'package:flutter/physics.dart';
 
 final ValueNotifier<int> mainTabNotifier = ValueNotifier<int>(0);
 
+class UserProfileData {
+  final String username;
+  final String bio;
+  final Color avatarColor;
+  final IconData? avatarIcon;
+
+  const UserProfileData({
+    required this.username,
+    required this.bio,
+    required this.avatarColor,
+    this.avatarIcon,
+  });
+
+  UserProfileData copyWith({
+    String? username,
+    String? bio,
+    Color? avatarColor,
+    IconData? avatarIcon,
+    bool clearIcon = false,
+  }) {
+    return UserProfileData(
+      username: username ?? this.username,
+      bio: bio ?? this.bio,
+      avatarColor: avatarColor ?? this.avatarColor,
+      avatarIcon: clearIcon ? null : (avatarIcon ?? this.avatarIcon),
+    );
+  }
+}
+
+final ValueNotifier<UserProfileData> userProfileNotifier =
+    ValueNotifier<UserProfileData>(
+  const UserProfileData(
+    username: 'username',
+    bio: 'Add a short bio about your gaming journey...',
+    avatarColor: Color(0xFFD9D9D9),
+  ),
+);
+
 class GameReview {
   final String username;
-  final int rating;
+  final double rating;
   final String comment;
 
   const GameReview({
     required this.username,
     required this.rating,
     required this.comment,
+  });
+}
+
+class UserReviewEntry {
+  final GameInfo game;
+  final double rating;
+  final String comment;
+  final bool isPlayed;
+  final bool isLiked;
+  final bool isWishlist;
+
+  const UserReviewEntry({
+    required this.game,
+    required this.rating,
+    required this.comment,
+    this.isPlayed = true,
+    this.isLiked = false,
+    this.isWishlist = false,
   });
 }
 
@@ -40,7 +96,8 @@ class GameInfo {
 
   double get averageRating {
     if (reviews.isEmpty) return 0.0;
-    final total = reviews.fold<int>(0, (sum, review) => sum + review.rating);
+    final total =
+        reviews.fold<double>(0.0, (sum, review) => sum + review.rating);
     return total / reviews.length;
   }
 }
@@ -330,6 +387,34 @@ const GameInfo lolGame = GameInfo(
   ],
 );
 
+final ValueNotifier<List<UserReviewEntry>> userReviewsNotifier =
+    ValueNotifier<List<UserReviewEntry>>(
+  const [
+    UserReviewEntry(
+      game: fortniteGame,
+      rating: 5.0,
+      comment:
+          'Really fun game with friends. Seasonal events makes it even more fun to play.',
+      isPlayed: true,
+    ),
+    UserReviewEntry(
+      game: sekiroGame,
+      rating: 5.0,
+      comment:
+          'The deflect combat system is pure perfection. Challenging, intense, and every boss victory feels earned.',
+      isPlayed: true,
+      isLiked: true,
+    ),
+    UserReviewEntry(
+      game: lolGame,
+      rating: 4.0,
+      comment:
+          'Always fun queuing up with friends. Mastering different champions keeps every 5v5 match exciting.',
+      isPlayed: true,
+    ),
+  ],
+);
+
 void main() {
   runApp(const PlayedApp());
 }
@@ -374,36 +459,36 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 const LoginScreen(),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
-                  const spring = SpringDescription(
-                    mass: 1.0,
-                    stiffness: 100.0,
-                    damping: 15.0,
-                  );
-                  final simulation = SpringSimulation(spring, 0.0, 1.0, 0.0);
+              const spring = SpringDescription(
+                mass: 1.0,
+                stiffness: 100.0,
+                damping: 15.0,
+              );
+              final simulation = SpringSimulation(spring, 0.0, 1.0, 0.0);
 
-                  return AnimatedBuilder(
-                    animation: animation,
-                    builder: (context, _) {
-                      final double t = animation.value * 0.8;
-                      final double springValue = simulation.x(t);
+              return AnimatedBuilder(
+                animation: animation,
+                builder: (context, _) {
+                  final double t = animation.value * 0.8;
+                  final double springValue = simulation.x(t);
 
-                      return FadeTransition(
-                        opacity: CurvedAnimation(
-                          parent: animation,
-                          curve: const Interval(
-                            0.0,
-                            0.6,
-                            curve: Curves.easeOut,
-                          ),
-                        ),
-                        child: Transform.translate(
-                          offset: Offset(0, (1 - springValue) * 40),
-                          child: child,
-                        ),
-                      );
-                    },
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: const Interval(
+                        0.0,
+                        0.6,
+                        curve: Curves.easeOut,
+                      ),
+                    ),
+                    child: Transform.translate(
+                      offset: Offset(0, (1 - springValue) * 40),
+                      child: child,
+                    ),
                   );
                 },
+              );
+            },
           ),
         );
       }
@@ -1000,10 +1085,20 @@ class GameDetailScreen extends StatelessWidget {
                           height: 36,
                           child: ElevatedButton(
                             onPressed: () {
+                              UserReviewEntry? existing;
+                              for (final item in userReviewsNotifier.value) {
+                                if (item.game.title == game.title) {
+                                  existing = item;
+                                  break;
+                                }
+                              }
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => LogScreen(game: game),
+                                  builder: (context) => LogScreen(
+                                    game: game,
+                                    existingReview: existing,
+                                  ),
                                 ),
                               );
                             },
@@ -1039,10 +1134,12 @@ class GameDetailScreen extends StatelessWidget {
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF4F4E80).withValues(alpha: 0.18),
+                            color:
+                                const Color(0xFF4F4E80).withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFF4F4E80).withValues(alpha: 0.45),
+                              color: const Color(0xFF4F4E80)
+                                  .withValues(alpha: 0.45),
                               width: 0.8,
                             ),
                           ),
@@ -1083,7 +1180,7 @@ class GameDetailScreen extends StatelessWidget {
 
   Widget _buildReviewItem({
     required String username,
-    required int rating,
+    required double rating,
     required String comment,
   }) {
     return Padding(
@@ -1118,16 +1215,10 @@ class GameDetailScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        5,
-                        (index) => Icon(
-                          index < rating ? Icons.star : Icons.star_border,
-                          color: const Color(0xFFE4CBBF),
-                          size: 13,
-                        ),
-                      ),
+                    _buildStarRow(
+                      rating: rating,
+                      size: 13,
+                      color: const Color(0xFFE4CBBF),
                     ),
                   ],
                 ),
@@ -1149,25 +1240,77 @@ class GameDetailScreen extends StatelessWidget {
   }
 }
 
-// 7. EKRAN: LOG SCREEN (412x917 - No scrolling, Played / Like / Wishlist)
+// 7. EKRAN: LOG / EDIT REVIEW SCREEN (412x917 - No scrolling, Played / Like / Wishlist)
 class LogScreen extends StatefulWidget {
   final GameInfo game;
+  final UserReviewEntry? existingReview;
 
-  const LogScreen({super.key, this.game = fortniteGame});
+  const LogScreen({
+    super.key,
+    this.game = fortniteGame,
+    this.existingReview,
+  });
 
   @override
   State<LogScreen> createState() => _LogScreenState();
 }
 
 class _LogScreenState extends State<LogScreen> {
-  bool _isPlayed = false;
-  bool _isLiked = false;
-  bool _isWishlist = false;
-  double _selectedRating = 0.0;
+  late bool _isPlayed;
+  late bool _isLiked;
+  late bool _isWishlist;
+  late double _selectedRating;
+  late final TextEditingController _reviewController;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingReview;
+    _isPlayed = existing?.isPlayed ?? false;
+    _isLiked = existing?.isLiked ?? false;
+    _isWishlist = existing?.isWishlist ?? false;
+    _selectedRating = existing?.rating ?? 0.0;
+    _reviewController = TextEditingController(text: existing?.comment ?? '');
+  }
+
+  @override
+  void dispose() {
+    _reviewController.dispose();
+    super.dispose();
+  }
+
+  void _saveLog() {
+    final trimmedComment = _reviewController.text.trim();
+    if (_selectedRating > 0.0 || trimmedComment.isNotEmpty) {
+      final updatedEntry = UserReviewEntry(
+        game: widget.game,
+        rating: _selectedRating > 0.0 ? _selectedRating : 5.0,
+        comment: trimmedComment.isNotEmpty
+            ? trimmedComment
+            : 'Logged ${widget.game.title}.',
+        isPlayed: _isPlayed,
+        isLiked: _isLiked,
+        isWishlist: _isWishlist,
+      );
+
+      final currentList = List<UserReviewEntry>.from(userReviewsNotifier.value);
+      final existingIndex = currentList.indexWhere(
+        (entry) => entry.game.title == widget.game.title,
+      );
+      if (existingIndex != -1) {
+        currentList[existingIndex] = updatedEntry;
+      } else {
+        currentList.insert(0, updatedEntry);
+      }
+      userReviewsNotifier.value = currentList;
+    }
+    Navigator.pop(context);
+  }
 
   @override
   Widget build(BuildContext context) {
     final game = widget.game;
+    final bool isEditing = widget.existingReview != null;
 
     return Scaffold(
       backgroundColor: const Color(0xFF2C0016),
@@ -1379,12 +1522,13 @@ class _LogScreenState extends State<LogScreen> {
                 endIndent: 24,
               ),
               const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: TextField(
+                  controller: _reviewController,
                   maxLines: 4,
-                  style: TextStyle(color: Color(0xFFE4CBBF), fontSize: 13),
-                  decoration: InputDecoration(
+                  style: const TextStyle(color: Color(0xFFE4CBBF), fontSize: 13),
+                  decoration: const InputDecoration(
                     hintText: 'Add review...',
                     hintStyle: TextStyle(
                       color: Color(0xFF938282),
@@ -1395,15 +1539,13 @@ class _LogScreenState extends State<LogScreen> {
                 ),
               ),
               const Spacer(flex: 1),
-              _buildSubmitButton('Submit', () {
-                Navigator.pop(context);
-              }),
+              _buildSubmitButton(isEditing ? 'Save' : 'Submit', _saveLog),
               const Spacer(flex: 2),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 0),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, isEditing ? 2 : 0),
     );
   }
 
@@ -1437,7 +1579,7 @@ class _LogScreenState extends State<LogScreen> {
   }
 }
 
-// 8. EKRAN: PROFILE (412x1319 - Vertical Scrolling, Favorite games & Played recently: Horizontal)
+// 8. EKRAN: PROFILE (412x1319 - Vertical Scrolling, Sağ üstte kalem ikonu ile profil düzenleme)
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -1452,46 +1594,89 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 36),
-                Center(
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 112,
-                        height: 112,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFD9D9D9),
-                          shape: BoxShape.circle,
-                        ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12.0, right: 16.0),
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: IconButton(
+                      tooltip: 'Edit Profile',
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: Color(0xFFE4CBBF),
+                        size: 22,
                       ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'username',
-                        style: TextStyle(
-                          color: Color(0xFFE4CBBF),
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Add a short bio about your gaming journey...',
-                        style: TextStyle(
-                          color: Color(0xFF938282),
-                          fontSize: 11.5,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _buildStatChip('120 games'),
-                          const SizedBox(width: 24),
-                          _buildStatChip('56 reviews'),
-                        ],
-                      ),
-                    ],
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const EditProfileScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
+                ),
+                ValueListenableBuilder<UserProfileData>(
+                  valueListenable: userProfileNotifier,
+                  builder: (context, profile, _) {
+                    return ValueListenableBuilder<List<UserReviewEntry>>(
+                      valueListenable: userReviewsNotifier,
+                      builder: (context, reviews, _) {
+                        final int totalReviewsCount = 53 + reviews.length;
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 112,
+                                  height: 112,
+                                  decoration: BoxDecoration(
+                                    color: profile.avatarColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: profile.avatarIcon != null
+                                      ? Icon(
+                                          profile.avatarIcon,
+                                          size: 52,
+                                          color: const Color(0xFF2C0016),
+                                        )
+                                      : null,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  profile.username,
+                                  style: const TextStyle(
+                                    color: Color(0xFFE4CBBF),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  profile.bio,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color(0xFF938282),
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _buildStatChip('120 games'),
+                                    const SizedBox(width: 24),
+                                    _buildStatChip('$totalReviewsCount reviews'),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
                 const SizedBox(height: 36),
                 const Padding(
@@ -1668,6 +1853,273 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// PROFİL DÜZENLEME EKRANI (Edit Profile)
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key});
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  late final TextEditingController _usernameController;
+  late final TextEditingController _bioController;
+  late Color _selectedColor;
+  IconData? _selectedIcon;
+
+  static const List<({Color color, IconData? icon})> _avatarPresets = [
+    (color: Color(0xFFD9D9D9), icon: null),
+    (color: Color(0xFFE4CBBF), icon: Icons.sports_esports),
+    (color: Color(0xFF64B5F6), icon: Icons.shield_outlined),
+    (color: Color(0xFFFFD54F), icon: Icons.local_fire_department_outlined),
+    (color: Color(0xFF81C784), icon: Icons.auto_awesome_outlined),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final current = userProfileNotifier.value;
+    _usernameController = TextEditingController(text: current.username);
+    _bioController = TextEditingController(text: current.bio);
+    _selectedColor = current.avatarColor;
+    _selectedIcon = current.avatarIcon;
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _bioController.dispose();
+    super.dispose();
+  }
+
+  void _saveProfile() {
+    final newUsername = _usernameController.text.trim();
+    final newBio = _bioController.text.trim();
+
+    userProfileNotifier.value = userProfileNotifier.value.copyWith(
+      username: newUsername.isNotEmpty ? newUsername : 'username',
+      bio: newBio.isNotEmpty
+          ? newBio
+          : 'Add a short bio about your gaming journey...',
+      avatarColor: _selectedColor,
+      avatarIcon: _selectedIcon,
+      clearIcon: _selectedIcon == null,
+    );
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF2C0016),
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 412),
+            child: Column(
+              children: [
+                const SizedBox(height: 20),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12.0),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: Color(0xFFE4CBBF),
+                            size: 18,
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      'Edit Profile',
+                      style: TextStyle(
+                        color: Color(0xFFE4CBBF),
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(flex: 1),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(
+                        color: _selectedColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: _selectedIcon != null
+                          ? Icon(
+                              _selectedIcon,
+                              size: 48,
+                              color: const Color(0xFF2C0016),
+                            )
+                          : null,
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4F4E80),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFF2C0016),
+                            width: 2,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_outlined,
+                          color: Color(0xFFE4CBBF),
+                          size: 15,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: _avatarPresets.map((preset) {
+                    final bool isSelected = preset.color == _selectedColor &&
+                        preset.icon == _selectedIcon;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedColor = preset.color;
+                          _selectedIcon = preset.icon;
+                        });
+                      },
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        margin: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: preset.color,
+                          shape: BoxShape.circle,
+                          border: isSelected
+                              ? Border.all(
+                                  color: const Color(0xFFFFD54F),
+                                  width: 2.2,
+                                )
+                              : null,
+                        ),
+                        child: preset.icon != null
+                            ? Icon(
+                                preset.icon,
+                                size: 17,
+                                color: const Color(0xFF2C0016),
+                              )
+                            : null,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const Spacer(flex: 1),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Username',
+                        style: TextStyle(
+                          color: Color(0xFF938282),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4F4E80),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: TextField(
+                          controller: _usernameController,
+                          style: const TextStyle(
+                            color: Color(0xFFE4CBBF),
+                            fontSize: 14,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: 'Username',
+                            hintStyle: TextStyle(
+                              color: Color(0xFF938282),
+                              fontSize: 13,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Bio',
+                        style: TextStyle(
+                          color: Color(0xFF938282),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4F4E80),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: TextField(
+                          controller: _bioController,
+                          maxLines: 3,
+                          style: const TextStyle(
+                            color: Color(0xFFE4CBBF),
+                            fontSize: 13,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: 'Write a short bio...',
+                            hintStyle: TextStyle(
+                              color: Color(0xFF938282),
+                              fontSize: 13,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(flex: 1),
+                _buildSubmitButton('Save', _saveProfile),
+                const Spacer(flex: 2),
+              ],
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
     );
   }
 }
@@ -2007,7 +2459,7 @@ class FollowingScreen extends StatelessWidget {
   }
 }
 
-// 12. EKRAN: REVIEWS (412x917 - Fortnite, Sekiro ve League of Legends yorumları)
+// 12. EKRAN: REVIEWS (412x917 - Yorumları editleme butonu ile)
 class ReviewsScreen extends StatelessWidget {
   const ReviewsScreen({super.key});
 
@@ -2053,37 +2505,29 @@ class ReviewsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Expanded(
-                  child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(24.0, 4.0, 24.0, 24.0),
-                    children: [
-                      _buildUserReviewCard(
-                        context: context,
-                        game: fortniteGame,
-                        rating: 5,
-                        posterFontSize: 11,
-                        comment:
-                            'Really fun game with friends. Seasonal events makes it even more fun to play.',
-                      ),
-                      const SizedBox(height: 24),
-                      _buildUserReviewCard(
-                        context: context,
-                        game: sekiroGame,
-                        rating: 5,
-                        posterFontSize: 11,
-                        comment:
-                            'The deflect combat system is pure perfection. Challenging, intense, and every boss victory feels earned.',
-                      ),
-                      const SizedBox(height: 24),
-                      _buildUserReviewCard(
-                        context: context,
-                        game: lolGame,
-                        rating: 4,
-                        posterFontSize: 8.5,
-                        comment:
-                            'Always fun queuing up with friends. Mastering different champions keeps every 5v5 match exciting.',
-                      ),
-                    ],
+                  child: ValueListenableBuilder<List<UserReviewEntry>>(
+                    valueListenable: userReviewsNotifier,
+                    builder: (context, reviews, _) {
+                      return ListView.separated(
+                        physics: const BouncingScrollPhysics(),
+                        padding:
+                            const EdgeInsets.fromLTRB(24.0, 4.0, 24.0, 24.0),
+                        itemCount: reviews.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 24),
+                        itemBuilder: (context, index) {
+                          final entry = reviews[index];
+                          final double posterFontSize =
+                              entry.game.posterTitle == 'LEAGUE OF LEGENDS'
+                                  ? 8.5
+                                  : 11.0;
+                          return _buildUserReviewCard(
+                            context: context,
+                            entry: entry,
+                            posterFontSize: posterFontSize,
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
               ],
@@ -2097,59 +2541,106 @@ class ReviewsScreen extends StatelessWidget {
 
   Widget _buildUserReviewCard({
     required BuildContext context,
-    required GameInfo game,
-    required int rating,
+    required UserReviewEntry entry,
     required double posterFontSize,
-    required String comment,
   }) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => GameDetailScreen(game: game),
-          ),
-        );
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  game.title,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFFE4CBBF),
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                  ),
+    final game = entry.game;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => GameDetailScreen(game: game),
+                    ),
+                  );
+                },
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        game.title,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFE4CBBF),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      game.year,
+                      style: const TextStyle(
+                        color: Color(0xFF938282),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                game.year,
-                style: const TextStyle(
-                  color: Color(0xFF938282),
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: List.generate(
-              5,
-              (index) => Icon(
-                index < rating ? Icons.star : Icons.star_border,
-                color: const Color(0xFFE4CBBF),
-                size: 14,
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Row(
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => LogScreen(
+                      game: game,
+                      existingReview: entry,
+                    ),
+                  ),
+                );
+              },
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.edit_outlined,
+                      color: Color(0xFFE4CBBF),
+                      size: 15,
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      'Edit',
+                      style: TextStyle(
+                        color: Color(0xFFE4CBBF),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        _buildStarRow(
+          rating: entry.rating,
+          size: 14,
+          color: const Color(0xFFE4CBBF),
+        ),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GameDetailScreen(game: game),
+              ),
+            );
+          },
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
@@ -2193,7 +2684,7 @@ class ReviewsScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 4.0),
                   child: Text(
-                    comment,
+                    entry.comment,
                     style: const TextStyle(
                       color: Color(0xFFE4CBBF),
                       fontSize: 12,
@@ -2204,8 +2695,8 @@ class ReviewsScreen extends StatelessWidget {
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -2302,7 +2793,30 @@ Widget _buildSubScreenBottomNav(BuildContext context, int currentIndex) {
   );
 }
 
-// ORTAK POSTER, KUTU VE BUTON TASARIMLARI
+// ORTAK YILDIZ, POSTER, KUTU VE BUTON TASARIMLARI
+Widget _buildStarRow({
+  required double rating,
+  required double size,
+  required Color color,
+}) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: List.generate(5, (index) {
+      final double fullValue = index + 1.0;
+      final double halfValue = index + 0.5;
+      IconData icon;
+      if (rating >= fullValue) {
+        icon = Icons.star;
+      } else if (rating >= halfValue) {
+        icon = Icons.star_half;
+      } else {
+        icon = Icons.star_border;
+      }
+      return Icon(icon, color: color, size: size);
+    }),
+  );
+}
+
 Widget _buildGamePosterCard({
   required BuildContext context,
   required GameInfo game,
