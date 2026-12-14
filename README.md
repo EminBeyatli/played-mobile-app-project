@@ -49,3 +49,5 @@ The editable design work is kept in Figma. View access is granted to the instruc
 | Games | Played, Wishlist, and Likes tabs |
 | Followers / Following | Lists of mutual users |
 | Reviews | The user's reviews with poster and rating |
+
+Database used for the project https://github.com/StadynR/metacritic-reviews-dataset.git
