@@ -3434,7 +3434,7 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-// UYGULAMA AYARLARI EKRANI (Tema Seçici, Dil Seçici ve Log Out - Anlık Güncellenir)
+// UYGULAMA AYARLARI EKRANI (Tema Seçici, Dil Seçici - Hover & Anlık Güncelleme)
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key});
 
@@ -3504,57 +3504,69 @@ class AppSettingsScreen extends StatelessWidget {
                               final bool isSelected = palette.id == theme.id;
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10.0),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    appThemeNotifier.value = palette;
-                                  },
-                                  child: AnimatedContainer(
-                                    duration:
-                                        const Duration(milliseconds: 180),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
+                                child: AnimatedContainer(
+                                  duration:
+                                      const Duration(milliseconds: 180),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? theme.surface
+                                        : theme.surface
+                                            .withValues(alpha: 0.22),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
                                       color: isSelected
-                                          ? theme.surface
+                                          ? theme.primaryText
                                           : theme.surface
-                                              .withValues(alpha: 0.22),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? theme.primaryText
-                                            : theme.surface
-                                                .withValues(alpha: 0.45),
-                                        width: isSelected ? 1.5 : 0.8,
-                                      ),
+                                              .withValues(alpha: 0.45),
+                                      width: isSelected ? 1.5 : 0.8,
                                     ),
-                                    child: Row(
-                                      children: [
-                                        _buildPalettePreview(palette),
-                                        const SizedBox(width: 14),
-                                        Expanded(
-                                          child: Text(
-                                            palette.displayName,
-                                            style: TextStyle(
-                                              color: theme.primaryText,
-                                              fontSize: 13.5,
-                                              fontWeight: isSelected
-                                                  ? FontWeight.bold
-                                                  : FontWeight.w500,
+                                  ),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      mouseCursor: SystemMouseCursors.click,
+                                      hoverColor: theme.primaryText
+                                          .withValues(alpha: 0.12),
+                                      splashColor: theme.primaryText
+                                          .withValues(alpha: 0.18),
+                                      onTap: () {
+                                        appThemeNotifier.value = palette;
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 12,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            _buildPalettePreview(palette),
+                                            const SizedBox(width: 14),
+                                            Expanded(
+                                              child: Text(
+                                                palette.displayName,
+                                                style: TextStyle(
+                                                  color: theme.primaryText,
+                                                  fontSize: 13.5,
+                                                  fontWeight: isSelected
+                                                      ? FontWeight.bold
+                                                      : FontWeight.w500,
+                                                ),
+                                              ),
                                             ),
-                                          ),
+                                            Icon(
+                                              isSelected
+                                                  ? Icons.check_circle
+                                                  : Icons
+                                                      .radio_button_unchecked,
+                                              color: isSelected
+                                                  ? theme.starColor
+                                                  : theme.secondaryText,
+                                              size: 20,
+                                            ),
+                                          ],
                                         ),
-                                        Icon(
-                                          isSelected
-                                              ? Icons.check_circle
-                                              : Icons.radio_button_unchecked,
-                                          color: isSelected
-                                              ? theme.starColor
-                                              : theme.secondaryText,
-                                          size: 20,
-                                        ),
-                                      ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -3681,30 +3693,38 @@ class AppSettingsScreen extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 44,
-        decoration: BoxDecoration(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      height: 44,
+      decoration: BoxDecoration(
+        color: isSelected
+            ? theme.surface
+            : theme.surface.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
           color: isSelected
-              ? theme.surface
-              : theme.surface.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? theme.primaryText
-                : theme.surface.withValues(alpha: 0.45),
-            width: isSelected ? 1.5 : 0.8,
-          ),
+              ? theme.primaryText
+              : theme.surface.withValues(alpha: 0.45),
+          width: isSelected ? 1.5 : 0.8,
         ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? theme.primaryText : theme.secondaryText,
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          mouseCursor: SystemMouseCursors.click,
+          hoverColor: theme.primaryText.withValues(alpha: 0.12),
+          splashColor: theme.primaryText.withValues(alpha: 0.18),
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? theme.primaryText : theme.secondaryText,
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
           ),
         ),
       ),
