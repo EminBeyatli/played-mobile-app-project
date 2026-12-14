@@ -55,6 +55,24 @@ class GameReview {
   });
 }
 
+class FriendFeedReview {
+  final String friendName;
+  final Color avatarColor;
+  final GameInfo game;
+  final double rating;
+  final String comment;
+  final String timeAgo;
+
+  const FriendFeedReview({
+    required this.friendName,
+    required this.avatarColor,
+    required this.game,
+    required this.rating,
+    required this.comment,
+    required this.timeAgo,
+  });
+}
+
 class UserReviewEntry {
   final GameInfo game;
   final double rating;
@@ -863,6 +881,72 @@ const List<GameInfo> allSteamGames = [
   lolGame,
 ];
 
+const List<FriendFeedReview> friendFeedReviews = [
+  FriendFeedReview(
+    friendName: 'mertcan',
+    avatarColor: Color(0xFFFFD54F),
+    game: baldursGate3Game,
+    rating: 5.0,
+    comment:
+        'Finished Act 3 after 130 hours. Every choice actually reshapes the story—easily my favorite RPG.',
+    timeAgo: '2h ago',
+  ),
+  FriendFeedReview(
+    friendName: 'selin_gg',
+    avatarColor: Color(0xFF64B5F6),
+    game: sekiroGame,
+    rating: 5.0,
+    comment:
+        'Finally beat Sword Saint Isshin! Nothing beats the rhythm of parrying in this game.',
+    timeAgo: '5h ago',
+  ),
+  FriendFeedReview(
+    friendName: 'caner99',
+    avatarColor: Color(0xFF81C784),
+    game: redDead2Game,
+    rating: 4.5,
+    comment:
+        'Replaying Chapter 2 just to explore the mountains and hunt. Still looks better than most new releases.',
+    timeAgo: '1d ago',
+  ),
+  FriendFeedReview(
+    friendName: 'zeynep_dev',
+    avatarColor: Color(0xFFE4CBBF),
+    game: hadesGame,
+    rating: 5.0,
+    comment:
+        'Cleared 32 Heat with the Twin Fists! Tightest combat loop ever put into a roguelike.',
+    timeAgo: '1d ago',
+  ),
+  FriendFeedReview(
+    friendName: 'emre_k',
+    avatarColor: Color(0xFFFF8A65),
+    game: cyberpunkGame,
+    rating: 4.5,
+    comment:
+        'Phantom Liberty spy-thriller vibe in Dogtown is incredible. Night City feels completely alive now.',
+    timeAgo: '2d ago',
+  ),
+  FriendFeedReview(
+    friendName: 'deniz_rpg',
+    avatarColor: Color(0xFFBA68C8),
+    game: hollowKnightGame,
+    rating: 5.0,
+    comment:
+        'Reached the Path of Pain and City of Tears soundtrack still gives me goosebumps every single time.',
+    timeAgo: '3d ago',
+  ),
+  FriendFeedReview(
+    friendName: 'kaan_co',
+    avatarColor: Color(0xFF4DD0E1),
+    game: portal2Game,
+    rating: 5.0,
+    comment:
+        'Co-op campaign with a friend is pure comedy gold and genius puzzle design from start to finish.',
+    timeAgo: '4d ago',
+  ),
+];
+
 final ValueNotifier<List<UserReviewEntry>> userReviewsNotifier =
     ValueNotifier<List<UserReviewEntry>>(
   const [
@@ -1228,30 +1312,30 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// 4. EKRAN: FEED / HOME (412x917 - Trending ve Reviews from friends: Steam GOTY & popüler oyunlarla dolu)
-class FeedHomeScreen extends StatelessWidget {
+// 4. EKRAN: FEED / HOME (412x917 - Üstte yan yana sekme butonları + Ekranı kaplayan dikey kaydırmalı container)
+class FeedHomeScreen extends StatefulWidget {
   const FeedHomeScreen({super.key});
 
+  @override
+  State<FeedHomeScreen> createState() => _FeedHomeScreenState();
+}
+
+class _FeedHomeScreenState extends State<FeedHomeScreen> {
+  int _selectedSection = 0;
+
   static const List<GameInfo> _trendingGames = [
-    fortniteGame,
+    baldursGate3Game,
     eldenRingGame,
     sekiroGame,
-    itTakesTwoGame,
-    lolGame,
-    baldursGate3Game,
     blackMythWukongGame,
-    witcher3Game,
+    itTakesTwoGame,
     godOfWarGame,
-  ];
-
-  static const List<GameInfo> _friendsReviewGames = [
-    baldursGate3Game,
     redDead2Game,
-    hadesGame,
-    cyberpunkGame,
-    hollowKnightGame,
-    portal2Game,
     witcher3Game,
+    cyberpunkGame,
+    hadesGame,
+    fortniteGame,
+    lolGame,
   ];
 
   @override
@@ -1260,88 +1344,428 @@ class FeedHomeScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 412),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              const Center(
-                child: Text(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                const Text(
                   'played',
                   style: TextStyle(
                     color: Color(0xFFE4CBBF),
-                    fontSize: 32,
+                    fontSize: 30,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
                 ),
-              ),
-              const Spacer(flex: 1),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.0),
-                child: Text(
-                  'Trending',
-                  style: TextStyle(
-                    color: Color(0xFF938282),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildSectionTabButton(
+                        label: 'Trending',
+                        isSelected: _selectedSection == 0,
+                        onTap: () => setState(() => _selectedSection = 0),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildSectionTabButton(
+                        label: 'Reviews from friends',
+                        isSelected: _selectedSection == 1,
+                        onTap: () => setState(() => _selectedSection = 1),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4F4E80).withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: const Color(0xFF4F4E80).withValues(alpha: 0.45),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: _selectedSection == 0
+                          ? _buildTrendingGrid()
+                          : _buildFriendsReviewsList(),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 165,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  itemCount: _trendingGames.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final game = _trendingGames[index];
-                    return _buildGamePosterCard(
-                      context: context,
-                      game: game,
-                      fontSize: _posterTitleFontSize(game.posterTitle),
-                    );
-                  },
-                ),
-              ),
-              const Spacer(flex: 1),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.0),
-                child: Text(
-                  'Reviews from friends',
-                  style: TextStyle(
-                    color: Color(0xFF938282),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 165,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  itemCount: _friendsReviewGames.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final game = _friendsReviewGames[index];
-                    return _buildGamePosterCard(
-                      context: context,
-                      game: game,
-                      fontSize: _posterTitleFontSize(game.posterTitle),
-                    );
-                  },
-                ),
-              ),
-              const Spacer(flex: 2),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSectionTabButton({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF4F4E80)
+              : const Color(0xFF4F4E80).withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFFE4CBBF).withValues(alpha: 0.45)
+                : const Color(0xFF4F4E80).withValues(alpha: 0.45),
+            width: 0.8,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: isSelected
+                ? const Color(0xFFE4CBBF)
+                : const Color(0xFF938282),
+            fontSize: 12.5,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrendingGrid() {
+    return GridView.builder(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.all(12),
+      itemCount: _trendingGames.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 0.66,
+      ),
+      itemBuilder: (context, index) {
+        final game = _trendingGames[index];
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GameDetailScreen(game: game),
+              ),
+            );
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: game.posterGradient,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        top: 7,
+                        left: 7,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            '#${index + 1}',
+                            style: const TextStyle(
+                              color: Color(0xFFE4CBBF),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 7,
+                        right: 7,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.star,
+                                color: Color(0xFFFFD54F),
+                                size: 10.5,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                game.averageRating.toStringAsFixed(1),
+                                style: const TextStyle(
+                                  color: Color(0xFFE4CBBF),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                            horizontal: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.48),
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(8),
+                            ),
+                          ),
+                          child: Text(
+                            game.posterTitle,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: const Color(0xFFFFD54F),
+                              fontWeight: FontWeight.w900,
+                              fontSize: _posterTitleFontSize(game.posterTitle),
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                game.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFFE4CBBF),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${game.year} · ${game.company}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF938282),
+                  fontSize: 10.5,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFriendsReviewsList() {
+    return ListView.separated(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.all(12),
+      itemCount: friendFeedReviews.length,
+      separatorBuilder: (_, _) => Divider(
+        color: const Color(0xFF4F4E80).withValues(alpha: 0.4),
+        height: 22,
+        thickness: 0.7,
+      ),
+      itemBuilder: (context, index) {
+        final item = friendFeedReviews[index];
+        final game = item.game;
+        return InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GameDetailScreen(game: game),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: item.avatarColor,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        item.friendName[0].toUpperCase(),
+                        style: const TextStyle(
+                          color: Color(0xFF2C0016),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              item.friendName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFFE4CBBF),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            item.timeAgo,
+                            style: const TextStyle(
+                              color: Color(0xFF938282),
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _buildStarRow(
+                      rating: item.rating,
+                      size: 13,
+                      color: const Color(0xFFFFD54F),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 66,
+                      height: 94,
+                      decoration: BoxDecoration(
+                        gradient: game.posterGradient,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(6),
+                            ),
+                          ),
+                          child: Text(
+                            game.posterTitle,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFFFD54F),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 7.5,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  game.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFFE4CBBF),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                game.year,
+                                style: const TextStyle(
+                                  color: Color(0xFF938282),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            item.comment,
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFE4CBBF),
+                              fontSize: 11.5,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
