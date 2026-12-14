@@ -387,6 +387,482 @@ const GameInfo lolGame = GameInfo(
   ],
 );
 
+const GameInfo baldursGate3Game = GameInfo(
+  title: "Baldur's Gate 3",
+  posterTitle: "BALDUR'S GATE 3",
+  year: '2023',
+  company: 'Larian Studios',
+  description:
+      'Gather your party and return to the Forgotten Realms in a tale of fellowship and betrayal, sacrifice and survival, and the lure of absolute power. Winner of Game of the Year at The Game Awards 2023.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF3E1F47), Color(0xFFB56576)],
+  ),
+  bannerColors: [
+    Color(0xFF4A2545),
+    Color(0xFF2A1635),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Unmatched freedom of choice. Every single quest has ten different ways to solve it.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'The companion writing and voice acting set a new gold standard for RPGs.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 5,
+      comment:
+          'Turn-based tactical combat feels deeply rewarding once you learn spell synergies.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 4.5,
+      comment:
+          'Over 150 hours on my first playthrough and I still missed whole storylines.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 5,
+      comment:
+          'Co-op campaign with friends is pure chaos in the best possible way.',
+    ),
+  ],
+);
+
+const GameInfo witcher3Game = GameInfo(
+  title: 'The Witcher 3: Wild Hunt',
+  posterTitle: 'THE WITCHER 3',
+  year: '2015',
+  company: 'CD PROJEKT RED',
+  description:
+      'You are Geralt of Rivia, mercenary monster slayer. Before you stands a war-torn, monster-infested continent you can explore at will. Your current contract? Tracking down Ciri — the Child of Prophecy, a living weapon that can alter the shape of the world.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF232526), Color(0xFF6E7F80)],
+  ),
+  bannerColors: [
+    Color(0xFF2F3E46),
+    Color(0xFF1F2421),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Even side contracts have better storytelling than most games’ main campaigns.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'Blood and Wine could easily be a standalone Game of the Year on its own.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Gwent alone stole 40 hours of my life. Legendary open-world RPG.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 5,
+      comment:
+          'Riding through Skellige with that soundtrack playing is unforgettable.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 4.5,
+      comment:
+          'Timeless masterpiece that still holds up remarkably well today.',
+    ),
+  ],
+);
+
+const GameInfo godOfWarGame = GameInfo(
+  title: 'God of War',
+  posterTitle: 'GOD OF WAR',
+  year: '2018',
+  company: 'Santa Monica Studio',
+  description:
+      'His vengeance against the Gods of Olympus years behind him, Kratos now lives as a man in the realm of Norse Gods and monsters. It is in this harsh, unforgiving world that he must fight to survive… and teach his son to do the same.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF1B3B6F), Color(0xFF7FA6C9)],
+  ),
+  bannerColors: [
+    Color(0xFF214E78),
+    Color(0xFF1B2A4A),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Recalling the Leviathan Axe never gets old. Emotional story and weighty combat.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'The single-shot camera makes every boss encounter feel extraordinarily cinematic.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Sigrun Valkyrie fight tested every reflex I had. Incredible achievement.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 5,
+      comment:
+          'Kratos and Atreus’s relationship develops naturally from start to finish.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 4.5,
+      comment:
+          'Flawless PC port on Steam with crisp visuals and buttery frame rates.',
+    ),
+  ],
+);
+
+const GameInfo redDead2Game = GameInfo(
+  title: 'Red Dead Redemption 2',
+  posterTitle: 'RED DEAD 2',
+  year: '2018',
+  company: 'Rockstar Games',
+  description:
+      'Winner of over 175 Game of the Year Awards and recipient of over 250 perfect scores, RDR2 is the epic tale of outlaw Arthur Morgan and the infamous Van der Linde gang, on the run across America at the dawn of the modern age.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF7F1D1D), Color(0xFFD97706)],
+  ),
+  bannerColors: [
+    Color(0xFF8C2D19),
+    Color(0xFF3B1810),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Arthur Morgan is the greatest protagonist ever written in a video game.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'The level of detail in the open world still has not been surpassed.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Slow-paced deliberately, and once you sink into it, nothing else compares.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 5,
+      comment:
+          'Chapter 6 broke me completely. An unforgettable interactive western.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 4.5,
+      comment:
+          'Hunting, fishing, and riding across the Heartlands is pure relaxation.',
+    ),
+  ],
+);
+
+const GameInfo blackMythWukongGame = GameInfo(
+  title: 'Black Myth: Wukong',
+  posterTitle: 'WUKONG',
+  year: '2024',
+  company: 'Game Science',
+  description:
+      'Black Myth: Wukong is an action RPG rooted in Chinese mythology. You shall set out as the Destined One to venture into the challenges and marvels ahead, to uncover the obscured truth beneath the veil of a glorious legend from the past.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF2C2511), Color(0xFFC99E38)],
+  ),
+  bannerColors: [
+    Color(0xFF5C4718),
+    Color(0xFF261D12),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Jaw-dropping boss roster and fluid staff stances. Pure adrenaline from chapter to chapter.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 4.5,
+      comment:
+          'Animated chapter endings are genuine works of art.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Erlang and the Great Sage fights are among the best action bosses ever.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 4,
+      comment:
+          'Gorgeous environments inspired by Journey to the West.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 5,
+      comment:
+          'Steam Game of the Year winner for a reason—non-stop spectacle.',
+    ),
+  ],
+);
+
+const GameInfo hadesGame = GameInfo(
+  title: 'Hades',
+  posterTitle: 'HADES',
+  year: '2020',
+  company: 'Supergiant Games',
+  description:
+      'Defy the god of the dead as you hack and slash out of the Underworld in this rogue-like dungeon crawler from the creators of Bastion, Transistor, and Pyre.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF6A040F), Color(0xFFE85D04)],
+  ),
+  bannerColors: [
+    Color(0xFF7D1128),
+    Color(0xFF370617),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Just one more run turns into 3 AM every single night. Tightest roguelike combat ever.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'Even dying feels rewarding because the story and character dialogues keep progressing.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Darren Korb’s soundtrack goes insanely hard during boss fights.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 5,
+      comment:
+          'Every weapon aspect completely transforms how you approach a run.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 4.5,
+      comment:
+          'Perfect game on both desktop and handheld.',
+    ),
+  ],
+);
+
+const GameInfo cyberpunkGame = GameInfo(
+  title: 'Cyberpunk 2077',
+  posterTitle: 'CYBERPUNK 2077',
+  year: '2020',
+  company: 'CD PROJEKT RED',
+  description:
+      'Cyberpunk 2077 is an open-world, action-adventure RPG set in the dark future of Night City — a dangerous megalopolis obsessed with power, glamor, and ceaseless body modification.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFFCEE09), Color(0xFF00F0FF)],
+  ),
+  bannerColors: [
+    Color(0xFF5A5208),
+    Color(0xFF0E3B43),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Update 2.0 and Phantom Liberty turned this into one of the greatest sci-fi RPGs ever.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 4.5,
+      comment:
+          'Night City’s verticality and atmosphere at night in the rain are unmatched.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Sandevistan katana builds make you feel like an unstoppable cyber-ninja.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 5,
+      comment:
+          'Incredible voice acting, music, and emotional story arcs.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 4,
+      comment:
+          'Dogtown expansion alone rivals full AAA releases.',
+    ),
+  ],
+);
+
+const GameInfo hollowKnightGame = GameInfo(
+  title: 'Hollow Knight',
+  posterTitle: 'HOLLOW KNIGHT',
+  year: '2017',
+  company: 'Team Cherry',
+  description:
+      'Forge your own path in Hollow Knight! An epic action adventure through a vast ruined kingdom of insects and heroes. Explore twisting caverns, battle tainted creatures and befriend bizarre bugs, all in a classic, hand-drawn 2D style.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF141E30), Color(0xFF3F5E7A)],
+  ),
+  bannerColors: [
+    Color(0xFF1D2D44),
+    Color(0xFF0D1321),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'The gold standard of modern Metroidvanias. Getting lost in Hallownest is pure magic.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'City of Tears rain and piano theme give me chills every time.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 4.5,
+      comment:
+          'Mantis Lords and Nightmare King Grimm are unforgettable boss dances.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 5,
+      comment:
+          'Massive amount of handcrafted content for an indie price.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 4.5,
+      comment:
+          'Razor-sharp platforming and tight controls from the very first minute.',
+    ),
+  ],
+);
+
+const GameInfo portal2Game = GameInfo(
+  title: 'Portal 2',
+  posterTitle: 'PORTAL 2',
+  year: '2011',
+  company: 'Valve',
+  description:
+      'The Perpetual Testing Initiative has been expanded to allow you to design co-op puzzles for you and your friends! Return to Aperture Science Laboratories for an award-winning blend of physics puzzles and razor-sharp comedy.',
+  posterGradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF0077B6), Color(0xFFF77F00)],
+  ),
+  bannerColors: [
+    Color(0xFF023E8A),
+    Color(0xFF4A2511),
+    Color(0xFF2C0016),
+  ],
+  reviews: [
+    GameReview(
+      username: 'user1',
+      rating: 5,
+      comment:
+          'Funniest writing in gaming history. Wheatley and GLaDOS are iconic.',
+    ),
+    GameReview(
+      username: 'user2',
+      rating: 5,
+      comment:
+          'Genius puzzle design that makes you feel brilliant every time a solution clicks.',
+    ),
+    GameReview(
+      username: 'user3',
+      rating: 5,
+      comment:
+          'Co-op campaign is mandatory gaming with a friend.',
+    ),
+    GameReview(
+      username: 'user4',
+      rating: 4.5,
+      comment:
+          'Over a decade later and still one of the highest-rated games on Steam.',
+    ),
+    GameReview(
+      username: 'user5',
+      rating: 5,
+      comment:
+          'Flawless pacing from start to that unforgettable ending.',
+    ),
+  ],
+);
+
+const List<GameInfo> allSteamGames = [
+  fortniteGame,
+  eldenRingGame,
+  baldursGate3Game,
+  sekiroGame,
+  blackMythWukongGame,
+  witcher3Game,
+  itTakesTwoGame,
+  godOfWarGame,
+  redDead2Game,
+  hadesGame,
+  cyberpunkGame,
+  hollowKnightGame,
+  portal2Game,
+  lolGame,
+];
+
 final ValueNotifier<List<UserReviewEntry>> userReviewsNotifier =
     ValueNotifier<List<UserReviewEntry>>(
   const [
@@ -406,6 +882,22 @@ final ValueNotifier<List<UserReviewEntry>> userReviewsNotifier =
       isLiked: true,
     ),
     UserReviewEntry(
+      game: eldenRingGame,
+      rating: 5.0,
+      comment:
+          'An unforgettable open-world journey across the Lands Between. Every boss and hidden dungeon feels rewarding.',
+      isPlayed: true,
+      isLiked: true,
+    ),
+    UserReviewEntry(
+      game: baldursGate3Game,
+      rating: 5.0,
+      comment:
+          'Unbelievable freedom and storytelling. Easily one of the greatest RPGs ever made.',
+      isPlayed: true,
+      isLiked: true,
+    ),
+    UserReviewEntry(
       game: lolGame,
       rating: 4.0,
       comment:
@@ -414,6 +906,21 @@ final ValueNotifier<List<UserReviewEntry>> userReviewsNotifier =
     ),
   ],
 );
+
+double _posterTitleFontSize(String posterTitle, {bool isSmall = false}) {
+  final int len = posterTitle.length;
+  if (isSmall) {
+    if (len >= 16) return 8.0;
+    if (len >= 13) return 9.0;
+    if (len >= 11) return 10.0;
+    return 11.5;
+  } else {
+    if (len >= 16) return 9.0;
+    if (len >= 13) return 10.0;
+    if (len >= 11) return 11.0;
+    return 13.0;
+  }
+}
 
 void main() {
   runApp(const PlayedApp());
@@ -721,9 +1228,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// 4. EKRAN: FEED / HOME (412x917 - Trending ve Reviews from friends: Overflow Horizontal)
+// 4. EKRAN: FEED / HOME (412x917 - Trending ve Reviews from friends: Steam GOTY & popüler oyunlarla dolu)
 class FeedHomeScreen extends StatelessWidget {
   const FeedHomeScreen({super.key});
+
+  static const List<GameInfo> _trendingGames = [
+    fortniteGame,
+    eldenRingGame,
+    sekiroGame,
+    itTakesTwoGame,
+    lolGame,
+    baldursGate3Game,
+    blackMythWukongGame,
+    witcher3Game,
+    godOfWarGame,
+  ];
+
+  static const List<GameInfo> _friendsReviewGames = [
+    baldursGate3Game,
+    redDead2Game,
+    hadesGame,
+    cyberpunkGame,
+    hollowKnightGame,
+    portal2Game,
+    witcher3Game,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -761,41 +1290,20 @@ class FeedHomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               SizedBox(
                 height: 165,
-                child: ListView(
+                child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  children: [
-                    _buildGamePosterCard(
+                  itemCount: _trendingGames.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final game = _trendingGames[index];
+                    return _buildGamePosterCard(
                       context: context,
-                      game: fortniteGame,
-                      fontSize: 14,
-                    ),
-                    const SizedBox(width: 12),
-                    _buildGamePosterCard(
-                      context: context,
-                      game: eldenRingGame,
-                      fontSize: 12.5,
-                    ),
-                    const SizedBox(width: 12),
-                    _buildGamePosterCard(
-                      context: context,
-                      game: sekiroGame,
-                      fontSize: 13.5,
-                    ),
-                    const SizedBox(width: 12),
-                    _buildGamePosterCard(
-                      context: context,
-                      game: itTakesTwoGame,
-                      fontSize: 11.5,
-                    ),
-                    const SizedBox(width: 12),
-                    _buildGamePosterCard(
-                      context: context,
-                      game: lolGame,
-                      fontSize: 9.5,
-                    ),
-                  ],
+                      game: game,
+                      fontSize: _posterTitleFontSize(game.posterTitle),
+                    );
+                  },
                 ),
               ),
               const Spacer(flex: 1),
@@ -813,21 +1321,20 @@ class FeedHomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               SizedBox(
                 height: 165,
-                child: ListView(
+                child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  children: [
-                    _buildPlaceholderCard(),
-                    const SizedBox(width: 12),
-                    _buildPlaceholderCard(),
-                    const SizedBox(width: 12),
-                    _buildPlaceholderCard(),
-                    const SizedBox(width: 12),
-                    _buildPlaceholderCard(),
-                    const SizedBox(width: 12),
-                    _buildPlaceholderCard(),
-                  ],
+                  itemCount: _friendsReviewGames.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final game = _friendsReviewGames[index];
+                    return _buildGamePosterCard(
+                      context: context,
+                      game: game,
+                      fontSize: _posterTitleFontSize(game.posterTitle),
+                    );
+                  },
                 ),
               ),
               const Spacer(flex: 2),
@@ -837,25 +1344,58 @@ class FeedHomeScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildPlaceholderCard() {
-    return Container(
-      width: 112,
-      height: 165,
-      decoration: BoxDecoration(
-        color: const Color(0xFFD9D9D9),
-        borderRadius: BorderRadius.circular(4),
-      ),
-    );
-  }
 }
 
-// 5. EKRAN: SEARCH (412x917 - No scrolling)
-class SearchScreen extends StatelessWidget {
+// 5. EKRAN: SEARCH (412x917 - Recently searched & Popular on Steam dolu, canlı arama destekli)
+class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
   @override
+  State<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  static const List<GameInfo> _recentlySearchedGames = [
+    baldursGate3Game,
+    eldenRingGame,
+    redDead2Game,
+    sekiroGame,
+    cyberpunkGame,
+    hollowKnightGame,
+  ];
+
+  static const List<GameInfo> _popularSteamGames = [
+    blackMythWukongGame,
+    witcher3Game,
+    godOfWarGame,
+    hadesGame,
+    itTakesTwoGame,
+    portal2Game,
+  ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final trimmed = _query.trim().toLowerCase();
+    final filteredGames = trimmed.isEmpty
+        ? const <GameInfo>[]
+        : allSteamGames
+            .where(
+              (g) =>
+                  g.title.toLowerCase().contains(trimmed) ||
+                  g.company.toLowerCase().contains(trimmed) ||
+                  g.year.contains(trimmed),
+            )
+            .toList();
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -872,34 +1412,141 @@ class SearchScreen extends StatelessWidget {
                     color: const Color(0xFF4F4E80),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const TextField(
-                    style: TextStyle(color: Color(0xFFE4CBBF), fontSize: 14),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value),
+                    style: const TextStyle(
+                      color: Color(0xFFE4CBBF),
+                      fontSize: 14,
+                    ),
                     decoration: InputDecoration(
-                      prefixIcon: Icon(
+                      prefixIcon: const Icon(
                         Icons.search,
                         color: Color(0xFF938282),
                         size: 20,
                       ),
+                      suffixIcon: _query.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(
+                                Icons.close,
+                                color: Color(0xFF938282),
+                                size: 18,
+                              ),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                            )
+                          : null,
                       hintText: 'Search',
-                      hintStyle: TextStyle(
+                      hintStyle: const TextStyle(
                         color: Color(0xFF938282),
                         fontSize: 14,
                       ),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 11),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  'Recently searched',
-                  style: TextStyle(
-                    color: Color(0xFF938282),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                if (trimmed.isEmpty) ...[
+                  const Text(
+                    'Recently searched',
+                    style: TextStyle(
+                      color: Color(0xFF938282),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const Spacer(),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 165,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: _recentlySearchedGames.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        final game = _recentlySearchedGames[index];
+                        return _buildGamePosterCard(
+                          context: context,
+                          game: game,
+                          fontSize: _posterTitleFontSize(game.posterTitle),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  const Text(
+                    'Popular GOTY on Steam',
+                    style: TextStyle(
+                      color: Color(0xFF938282),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 165,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: _popularSteamGames.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        final game = _popularSteamGames[index];
+                        return _buildGamePosterCard(
+                          context: context,
+                          game: game,
+                          fontSize: _posterTitleFontSize(game.posterTitle),
+                        );
+                      },
+                    ),
+                  ),
+                  const Spacer(),
+                ] else ...[
+                  Text(
+                    'Results (${filteredGames.length})',
+                    style: const TextStyle(
+                      color: Color(0xFF938282),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (filteredGames.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 24.0),
+                      child: Center(
+                        child: Text(
+                          'No matching games found.',
+                          style: TextStyle(
+                            color: Color(0xFF938282),
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      height: 165,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: filteredGames.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final game = filteredGames[index];
+                          return _buildGamePosterCard(
+                            context: context,
+                            game: game,
+                            fontSize: _posterTitleFontSize(game.posterTitle),
+                          );
+                        },
+                      ),
+                    ),
+                  const Spacer(),
+                ],
               ],
             ),
           ),
@@ -1579,9 +2226,27 @@ class _LogScreenState extends State<LogScreen> {
   }
 }
 
-// 8. EKRAN: PROFILE (412x1319 - Vertical Scrolling, Sağ üstte kalem ikonu ile profil düzenleme)
+// 8. EKRAN: PROFILE (412x1319 - Vertical Scrolling, Favorite games & Played recently GOTY oyunlarla dolu)
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  static const List<GameInfo> _favoriteGames = [
+    sekiroGame,
+    eldenRingGame,
+    baldursGate3Game,
+    witcher3Game,
+    fortniteGame,
+    lolGame,
+  ];
+
+  static const List<GameInfo> _playedRecentlyGames = [
+    blackMythWukongGame,
+    sekiroGame,
+    hadesGame,
+    cyberpunkGame,
+    lolGame,
+    hollowKnightGame,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -1622,7 +2287,7 @@ class ProfileScreen extends StatelessWidget {
                     return ValueListenableBuilder<List<UserReviewEntry>>(
                       valueListenable: userReviewsNotifier,
                       builder: (context, reviews, _) {
-                        final int totalReviewsCount = 53 + reviews.length;
+                        final int totalReviewsCount = 51 + reviews.length;
                         return Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -1693,29 +2358,20 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 165,
-                  child: ListView(
+                  child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    children: [
-                      _buildGamePosterCard(
+                    itemCount: _favoriteGames.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final game = _favoriteGames[index];
+                      return _buildGamePosterCard(
                         context: context,
-                        game: fortniteGame,
-                        fontSize: 14,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildGamePosterCard(
-                        context: context,
-                        game: sekiroGame,
-                        fontSize: 13.5,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildGamePosterCard(
-                        context: context,
-                        game: lolGame,
-                        fontSize: 9.5,
-                      ),
-                    ],
+                        game: game,
+                        fontSize: _posterTitleFontSize(game.posterTitle),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -1733,23 +2389,20 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 SizedBox(
                   height: 165,
-                  child: ListView(
+                  child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    children: [
-                      _buildGamePosterCard(
+                    itemCount: _playedRecentlyGames.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final game = _playedRecentlyGames[index];
+                      return _buildGamePosterCard(
                         context: context,
-                        game: sekiroGame,
-                        fontSize: 13.5,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildGamePosterCard(
-                        context: context,
-                        game: lolGame,
-                        fontSize: 9.5,
-                      ),
-                    ],
+                        game: game,
+                        fontSize: _posterTitleFontSize(game.posterTitle),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: 44),
@@ -2124,7 +2777,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 }
 
-// 9. EKRAN: MY GAMES (412x917 - No scrolling, Played / Wishlist / Likes: Overflow Horizontal)
+// 9. EKRAN: MY GAMES (412x917 - Played / Wishlist / Likes tamamen dolu)
 class MyGamesScreen extends StatelessWidget {
   const MyGamesScreen({super.key});
 
@@ -2172,19 +2825,41 @@ class MyGamesScreen extends StatelessWidget {
                 _buildGameCategorySection(
                   context: context,
                   title: 'Played',
-                  games: const [fortniteGame, sekiroGame, lolGame],
+                  games: const [
+                    fortniteGame,
+                    sekiroGame,
+                    eldenRingGame,
+                    baldursGate3Game,
+                    witcher3Game,
+                    godOfWarGame,
+                    lolGame,
+                  ],
                 ),
                 const Spacer(flex: 1),
                 _buildGameCategorySection(
                   context: context,
                   title: 'Wishlist',
-                  games: const [eldenRingGame, itTakesTwoGame],
+                  games: const [
+                    blackMythWukongGame,
+                    redDead2Game,
+                    itTakesTwoGame,
+                    cyberpunkGame,
+                    hollowKnightGame,
+                    hadesGame,
+                  ],
                 ),
                 const Spacer(flex: 1),
                 _buildGameCategorySection(
                   context: context,
                   title: 'Likes',
-                  games: const [sekiroGame],
+                  games: const [
+                    sekiroGame,
+                    eldenRingGame,
+                    baldursGate3Game,
+                    witcher3Game,
+                    hadesGame,
+                    portal2Game,
+                  ],
                 ),
                 const Spacer(flex: 1),
               ],
@@ -2226,18 +2901,12 @@ class MyGamesScreen extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final game = games[index];
-              final double labelFontSize = switch (game.posterTitle) {
-                'LEAGUE OF LEGENDS' => 8.5,
-                'IT TAKES TWO' => 10.5,
-                'ELDEN RING' => 11.5,
-                _ => 12.5,
-              };
               return _buildGamePosterCard(
                 context: context,
                 game: game,
                 width: 104,
                 height: 145,
-                fontSize: labelFontSize,
+                fontSize: _posterTitleFontSize(game.posterTitle, isSmall: true),
               );
             },
           ),
@@ -2516,14 +3185,13 @@ class ReviewsScreen extends StatelessWidget {
                         separatorBuilder: (_, _) => const SizedBox(height: 24),
                         itemBuilder: (context, index) {
                           final entry = reviews[index];
-                          final double posterFontSize =
-                              entry.game.posterTitle == 'LEAGUE OF LEGENDS'
-                                  ? 8.5
-                                  : 11.0;
                           return _buildUserReviewCard(
                             context: context,
                             entry: entry,
-                            posterFontSize: posterFontSize,
+                            posterFontSize: _posterTitleFontSize(
+                              entry.game.posterTitle,
+                              isSmall: true,
+                            ),
                           );
                         },
                       );
