@@ -1346,7 +1346,7 @@ class FeedHomeScreen extends StatelessWidget {
   }
 }
 
-// 5. EKRAN: SEARCH (412x917 - Ekranı kaplayan dikey kaydırmalı container, white space azaltılmış)
+// 5. EKRAN: SEARCH (412x917 - Önce oyun adı, sonra yayıncı adı öncelikli akıllı sıralama)
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -1390,19 +1390,55 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
+  int _getSearchPriority(GameInfo game, String query) {
+    final title = game.title.toLowerCase();
+    final company = game.company.toLowerCase();
+    final year = game.year.toLowerCase();
+
+    final titleWords = title.split(RegExp(r"[\s:\-']+"));
+    final companyWords = company.split(RegExp(r"[\s:\-']+"));
+
+    // 1. Öncelik: Oyun adı
+    if (title == query) return 0;
+    if (title.startsWith(query)) return 1;
+    if (titleWords.any((w) => w.startsWith(query))) return 2;
+    if (title.contains(query)) return 3;
+
+    // 2. Öncelik: Yapımcı / Yayıncı adı
+    if (company == query) return 4;
+    if (company.startsWith(query)) return 5;
+    if (companyWords.any((w) => w.startsWith(query))) return 6;
+    if (company.contains(query)) return 7;
+
+    // 3. Öncelik: Çıkış yılı
+    if (year.startsWith(query)) return 8;
+    if (year.contains(query)) return 9;
+
+    return -1;
+  }
+
+  List<GameInfo> _searchAndRankGames(String query) {
+    final scored = <({GameInfo game, int priority})>[];
+    for (final game in allSteamGames) {
+      final priority = _getSearchPriority(game, query);
+      if (priority >= 0) {
+        scored.add((game: game, priority: priority));
+      }
+    }
+    scored.sort((a, b) {
+      final priorityCompare = a.priority.compareTo(b.priority);
+      if (priorityCompare != 0) return priorityCompare;
+      return a.game.title.compareTo(b.game.title);
+    });
+    return scored.map((entry) => entry.game).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final trimmed = _query.trim().toLowerCase();
     final List<GameInfo> displayedGames = trimmed.isEmpty
         ? _recentlySearchedGames
-        : allSteamGames
-            .where(
-              (g) =>
-                  g.title.toLowerCase().contains(trimmed) ||
-                  g.company.toLowerCase().contains(trimmed) ||
-                  g.year.contains(trimmed),
-            )
-            .toList();
+        : _searchAndRankGames(trimmed);
 
     return SafeArea(
       child: Center(
