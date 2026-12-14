@@ -1346,7 +1346,7 @@ class FeedHomeScreen extends StatelessWidget {
   }
 }
 
-// 5. EKRAN: SEARCH (412x917 - Recently searched & Popular on Steam dolu, canlı arama destekli)
+// 5. EKRAN: SEARCH (412x917 - Ekranı kaplayan dikey kaydırmalı container, white space azaltılmış)
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -1358,22 +1358,17 @@ class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
 
-  static const List<GameInfo> _recentlySearchedGames = [
+  final List<GameInfo> _recentlySearchedGames = [
     baldursGate3Game,
     eldenRingGame,
     redDead2Game,
     sekiroGame,
     cyberpunkGame,
     hollowKnightGame,
-  ];
-
-  static const List<GameInfo> _popularSteamGames = [
-    blackMythWukongGame,
     witcher3Game,
     godOfWarGame,
+    blackMythWukongGame,
     hadesGame,
-    itTakesTwoGame,
-    portal2Game,
   ];
 
   @override
@@ -1382,11 +1377,24 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  void _openGameDetail(GameInfo game) {
+    setState(() {
+      _recentlySearchedGames.removeWhere((g) => g.title == game.title);
+      _recentlySearchedGames.insert(0, game);
+    });
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => GameDetailScreen(game: game),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final trimmed = _query.trim().toLowerCase();
-    final filteredGames = trimmed.isEmpty
-        ? const <GameInfo>[]
+    final List<GameInfo> displayedGames = trimmed.isEmpty
+        ? _recentlySearchedGames
         : allSteamGames
             .where(
               (g) =>
@@ -1405,7 +1413,7 @@ class _SearchScreenState extends State<SearchScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 Container(
                   height: 44,
                   decoration: BoxDecoration(
@@ -1448,108 +1456,167 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                if (trimmed.isEmpty) ...[
-                  const Text(
-                    'Recently searched',
-                    style: TextStyle(
-                      color: Color(0xFF938282),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
+                const SizedBox(height: 18),
+                Text(
+                  trimmed.isEmpty
+                      ? 'Recently searched'
+                      : 'Results (${displayedGames.length})',
+                  style: const TextStyle(
+                    color: Color(0xFF938282),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 165,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: _recentlySearchedGames.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (context, index) {
-                        final game = _recentlySearchedGames[index];
-                        return _buildGamePosterCard(
-                          context: context,
-                          game: game,
-                          fontSize: _posterTitleFontSize(game.posterTitle),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 26),
-                  const Text(
-                    'Popular GOTY on Steam',
-                    style: TextStyle(
-                      color: Color(0xFF938282),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 165,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: _popularSteamGames.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (context, index) {
-                        final game = _popularSteamGames[index];
-                        return _buildGamePosterCard(
-                          context: context,
-                          game: game,
-                          fontSize: _posterTitleFontSize(game.posterTitle),
-                        );
-                      },
-                    ),
-                  ),
-                  const Spacer(),
-                ] else ...[
-                  Text(
-                    'Results (${filteredGames.length})',
-                    style: const TextStyle(
-                      color: Color(0xFF938282),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (filteredGames.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 24.0),
-                      child: Center(
-                        child: Text(
-                          'No matching games found.',
-                          style: TextStyle(
-                            color: Color(0xFF938282),
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      height: 165,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: filteredGames.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (context, index) {
-                          final game = filteredGames[index];
-                          return _buildGamePosterCard(
-                            context: context,
-                            game: game,
-                            fontSize: _posterTitleFontSize(game.posterTitle),
-                          );
-                        },
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4F4E80).withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFF4F4E80).withValues(alpha: 0.45),
+                        width: 0.8,
                       ),
                     ),
-                  const Spacer(),
-                ],
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: displayedGames.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'No matching games found.',
+                                style: TextStyle(
+                                  color: Color(0xFF938282),
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              itemCount: displayedGames.length,
+                              separatorBuilder: (_, _) => Divider(
+                                color: const Color(0xFF4F4E80)
+                                    .withValues(alpha: 0.35),
+                                height: 14,
+                                thickness: 0.6,
+                              ),
+                              itemBuilder: (context, index) {
+                                final game = displayedGames[index];
+                                return _buildSearchGameRow(game);
+                              },
+                            ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchGameRow(GameInfo game) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _openGameDetail(game),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 74,
+              decoration: BoxDecoration(
+                gradient: game.posterGradient,
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 3,
+                    horizontal: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(5),
+                    ),
+                  ),
+                  child: Text(
+                    game.posterTitle,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFFFD54F),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 6.5,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    game.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFE4CBBF),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${game.year} · ${game.company}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF938282),
+                      fontSize: 11.5,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.star,
+                        color: Color(0xFFFFD54F),
+                        size: 13,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        game.averageRating.toStringAsFixed(1),
+                        style: const TextStyle(
+                          color: Color(0xFFE4CBBF),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              color: Color(0xFF938282),
+              size: 20,
+            ),
+          ],
         ),
       ),
     );
