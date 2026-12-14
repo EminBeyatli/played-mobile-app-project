@@ -1,9 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 final ValueNotifier<int> mainTabNotifier = ValueNotifier<int>(0);
 
@@ -260,6 +261,7 @@ class GameInfo {
   final int? metascore;
   final double? metacriticUserScore;
   final String description;
+  final IconData? emblemIcon;
   final Gradient posterGradient;
   final List<Color> bannerColors;
   final List<GameReview> reviews;
@@ -275,6 +277,7 @@ class GameInfo {
     this.metascore,
     this.metacriticUserScore,
     required this.description,
+    this.emblemIcon,
     required this.posterGradient,
     required this.bannerColors,
     required this.reviews,
@@ -901,7 +904,7 @@ const List<GameInfo> fallbackCuratedGames = [
 ];
 
 // ============================================================================
-// GITHUB METACRITIC DATASET ENTEGRASYONU
+// GITHUB METACRITIC DATASET ENTEGRASYONU (EN POPÜLER 500 OYUN)
 // Kaynak: https://github.com/StadynR/metacritic-reviews-dataset.git
 // ============================================================================
 class ParsedMetacriticEntry {
@@ -909,8 +912,10 @@ class ParsedMetacriticEntry {
   final String year;
   final int? metascore;
   final double? userScore;
+  final int popularityScore;
   final String developer;
   final String publisher;
+  final String description;
   final List<String> platforms;
   final List<String> genres;
 
@@ -919,8 +924,10 @@ class ParsedMetacriticEntry {
     required this.year,
     required this.metascore,
     required this.userScore,
+    required this.popularityScore,
     required this.developer,
     required this.publisher,
+    required this.description,
     required this.platforms,
     required this.genres,
   });
@@ -931,8 +938,10 @@ class _MutableMetacriticAccumulator {
   String year;
   int? metascore;
   double? userScore;
+  int reviewVolume;
   String developer;
   String publisher;
+  String description;
   final Set<String> platforms;
   final Set<String> genres;
 
@@ -941,20 +950,31 @@ class _MutableMetacriticAccumulator {
     required this.year,
     required this.metascore,
     required this.userScore,
+    required this.reviewVolume,
     required this.developer,
     required this.publisher,
+    required this.description,
     required this.platforms,
     required this.genres,
   });
 
   ParsedMetacriticEntry toEntry() {
+    final int platformBonus = platforms.length * 18;
+    final int metaPoints = metascore ?? 0;
+    final int userPoints = ((userScore ?? 0.0) * 10).round();
+    final int volumePoints = reviewVolume.clamp(0, 120);
+    final int totalPopularity =
+        platformBonus + metaPoints + userPoints + volumePoints;
+
     return ParsedMetacriticEntry(
       title: title,
       year: year,
       metascore: metascore,
       userScore: userScore,
+      popularityScore: totalPopularity,
       developer: developer,
       publisher: publisher,
+      description: description,
       platforms: platforms.toList(),
       genres: genres.toList(),
     );
@@ -994,8 +1014,12 @@ class MetacriticRepository {
   MetacriticRepository._();
   static final MetacriticRepository instance = MetacriticRepository._();
 
-  static const String _cleanCsvUrl =
-      'https://raw.githubusercontent.com/StadynR/metacritic-reviews-dataset/main/metacritic_dataset_clean.csv';
+  static const int maxPopularGames = 500;
+
+  static const List<String> _datasetCsvUrls = [
+    'https://raw.githubusercontent.com/StadynR/metacritic-reviews-dataset/main/metacritic_dataset_clean.csv',
+    'https://raw.githubusercontent.com/StadynR/metacritic-reviews-dataset/main/metacritic_dataset_raw.csv',
+  ];
 
   final ValueNotifier<MetacriticDatasetState> state =
       ValueNotifier<MetacriticDatasetState>(
@@ -1016,26 +1040,46 @@ class MetacriticRepository {
     state.value = state.value.copyWith(isLoading: true, clearError: true);
 
     try {
-      final uri = Uri.parse(_cleanCsvUrl);
-      final csvContent = await NetworkAssetBundle(uri).loadString(_cleanCsvUrl);
-      final List<ParsedMetacriticEntry> parsedEntries =
-          await compute(_parseMetacriticCsvInIsolate, csvContent);
+      List<ParsedMetacriticEntry> parsedEntries = const [];
+      Object? lastError;
+
+      for (final csvUrl in _datasetCsvUrls) {
+        try {
+          final response = await http
+              .get(Uri.parse(csvUrl))
+              .timeout(const Duration(seconds: 20));
+          if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+            final csvContent =
+                utf8.decode(response.bodyBytes, allowMalformed: true);
+            parsedEntries =
+                await compute(_parseMetacriticCsvInIsolate, csvContent);
+            if (parsedEntries.isNotEmpty) {
+              break;
+            }
+          } else {
+            lastError = 'HTTP ${response.statusCode}';
+          }
+        } catch (err) {
+          lastError = err;
+        }
+      }
 
       if (parsedEntries.isEmpty) {
         state.value = state.value.copyWith(
           isLoading: false,
-          errorMessage: 'Dataset parsed empty.',
+          errorMessage: lastError?.toString() ?? 'Dataset parsed empty.',
         );
         return;
       }
 
-      // Yerleşik özel poster tasarımlarını koruyup GitHub veri setiyle birleştir
+      final topEntries = parsedEntries.take(maxPopularGames).toList();
+
       final Map<String, GameInfo> curatedByTitle = {
         for (final g in fallbackCuratedGames) g.title.toLowerCase(): g,
       };
 
       final List<GameInfo> combinedGames = [];
-      for (final item in parsedEntries) {
+      for (final item in topEntries) {
         final key = item.title.toLowerCase();
         final curated = curatedByTitle.remove(key);
 
@@ -1058,29 +1102,21 @@ class MetacriticRepository {
               metacriticUserScore:
                   item.userScore ?? curated.metacriticUserScore,
               description: curated.description,
+              emblemIcon: curated.emblemIcon,
               posterGradient: curated.posterGradient,
               bannerColors: curated.bannerColors,
               reviews: curated.reviews,
             ),
           );
         } else {
-          combinedGames.add(
-            _buildGameInfoFromDatasetRow(
-              title: item.title,
-              year: item.year,
-              developer: item.developer,
-              publisher: item.publisher,
-              platforms: item.platforms,
-              genres: item.genres,
-              metascore: item.metascore,
-              userScore: item.userScore,
-            ),
-          );
+          combinedGames.add(_buildGameInfoFromDatasetRow(item));
         }
       }
 
-      // GitHub veri setinde olmayan yerleşik oyunlar varsa listeye ekle
-      combinedGames.addAll(curatedByTitle.values);
+      for (final remaining in curatedByTitle.values) {
+        if (combinedGames.length >= maxPopularGames) break;
+        combinedGames.add(remaining);
+      }
 
       state.value = MetacriticDatasetState(
         games: combinedGames,
@@ -1111,71 +1147,107 @@ const List<List<Color>> _generatedPosterPalettes = [
   [Color(0xFF102A43), Color(0xFF2CB1BC)],
 ];
 
-GameInfo _buildGameInfoFromDatasetRow({
-  required String title,
-  required String year,
-  required String developer,
-  required String publisher,
-  required List<String> platforms,
-  required List<String> genres,
-  required int? metascore,
-  required double? userScore,
-}) {
-  final int paletteIdx = title.hashCode.abs() % _generatedPosterPalettes.length;
+IconData _pickGenreEmblem(List<String> genres) {
+  final joined = genres.join(' ').toLowerCase();
+  if (joined.contains('rpg') || joined.contains('fantasy')) {
+    return Icons.shield_outlined;
+  }
+  if (joined.contains('shooter') || joined.contains('fps')) {
+    return Icons.gps_fixed;
+  }
+  if (joined.contains('racing') || joined.contains('driving')) {
+    return Icons.sports_score;
+  }
+  if (joined.contains('sport')) {
+    return Icons.emoji_events_outlined;
+  }
+  if (joined.contains('strategy') || joined.contains('tactical')) {
+    return Icons.castle_outlined;
+  }
+  if (joined.contains('puzzle')) {
+    return Icons.extension_outlined;
+  }
+  if (joined.contains('horror') || joined.contains('survival')) {
+    return Icons.local_fire_department_outlined;
+  }
+  if (joined.contains('adventure') || joined.contains('open-world')) {
+    return Icons.explore_outlined;
+  }
+  return Icons.sports_esports_outlined;
+}
+
+GameInfo _buildGameInfoFromDatasetRow(ParsedMetacriticEntry item) {
+  final int paletteIdx =
+      item.title.hashCode.abs() % _generatedPosterPalettes.length;
   final colors = _generatedPosterPalettes[paletteIdx];
 
   final String genreText =
-      genres.isNotEmpty ? genres.join(', ') : 'Video Game';
+      item.genres.isNotEmpty ? item.genres.join(', ') : 'Video Game';
   final String platformText =
-      platforms.isNotEmpty ? platforms.join(', ') : 'Multi-platform';
-  final String studioText = developer.isNotEmpty
-      ? developer
-      : (publisher.isNotEmpty ? publisher : 'Unknown Studio');
-  final String scoreSummary = [
-    if (metascore != null) 'Metascore: $metascore/100',
-    if (userScore != null) 'User Score: ${userScore.toStringAsFixed(1)}/10',
-  ].join(' · ');
+      item.platforms.isNotEmpty ? item.platforms.join(', ') : 'Multi-platform';
+  final String studioText = item.developer.isNotEmpty
+      ? item.developer
+      : (item.publisher.isNotEmpty ? item.publisher : 'Unknown Studio');
 
-  final String description =
-      '$title ($year) is a $genreText title developed by $studioText'
-      '${publisher.isNotEmpty && publisher != studioText ? ' and published by $publisher' : ''}. '
-      'Available on $platformText.'
-      '${scoreSummary.isNotEmpty ? ' Metacritic reception — $scoreSummary.' : ''}';
+  final String finalDescription;
+  if (item.description.isNotEmpty) {
+    finalDescription = item.description;
+  } else {
+    final String releasePhrase =
+        item.year.isNotEmpty ? 'Released in ${item.year}, ' : '';
+    final String publisherPhrase =
+        item.publisher.isNotEmpty && item.publisher != studioText
+            ? ' and published by ${item.publisher}'
+            : '';
+    final String scorePhrase = [
+      if (item.metascore != null) 'Metascore of ${item.metascore}/100',
+      if (item.userScore != null)
+        'User Score of ${item.userScore!.toStringAsFixed(1)}/10',
+    ].join(' and ');
 
-  final double fiveStarRating = userScore != null && userScore > 0
-      ? (userScore / 2.0).clamp(1.0, 5.0)
-      : (metascore != null ? (metascore / 20.0).clamp(1.0, 5.0) : 4.2);
+    finalDescription =
+        '$releasePhrase${item.title} is a $genreText title developed by $studioText$publisherPhrase. '
+        'Available across $platformText'
+        '${scorePhrase.isNotEmpty ? ', holding a $scorePhrase on Metacritic.' : '.'}';
+  }
+
+  final double fiveStarRating = item.userScore != null && item.userScore! > 0
+      ? (item.userScore! / 2.0).clamp(1.0, 5.0)
+      : (item.metascore != null
+          ? (item.metascore! / 20.0).clamp(1.0, 5.0)
+          : 4.2);
   final double roundedHalf = (fiveStarRating * 2).round() / 2.0;
 
   final List<GameReview> generatedReviews = [
     GameReview(
       username: 'metacritic_critic',
-      rating: metascore != null
-          ? ((metascore / 20.0).clamp(1.0, 5.0) * 2).round() / 2.0
+      rating: item.metascore != null
+          ? ((item.metascore! / 20.0).clamp(1.0, 5.0) * 2).round() / 2.0
           : roundedHalf,
-      comment: metascore != null
-          ? 'Critic consensus ($metascore/100): Standout $genreText release from $studioText.'
+      comment: item.metascore != null
+          ? 'Critic consensus (${item.metascore}/100): Standout $genreText release from $studioText.'
           : 'Great $genreText experience on $platformText.',
     ),
     GameReview(
-      username: 'player_${title.hashCode.abs() % 900 + 100}',
+      username: 'player_${item.title.hashCode.abs() % 900 + 100}',
       rating: roundedHalf,
       comment:
-          'Played on ${platforms.isNotEmpty ? platforms.first : 'PC'}. Really enjoyed the gameplay and atmosphere!',
+          'Played on ${item.platforms.isNotEmpty ? item.platforms.first : 'PC'}. Really enjoyed the gameplay and atmosphere!',
     ),
   ];
 
   return GameInfo(
-    title: title,
-    posterTitle: title.toUpperCase(),
-    year: year.isNotEmpty ? year : 'N/A',
+    title: item.title,
+    posterTitle: item.title.toUpperCase(),
+    year: item.year.isNotEmpty ? item.year : 'N/A',
     company: studioText,
-    publisher: publisher,
-    platforms: platforms,
-    genres: genres,
-    metascore: metascore,
-    metacriticUserScore: userScore,
-    description: description,
+    publisher: item.publisher,
+    platforms: item.platforms,
+    genres: item.genres,
+    metascore: item.metascore,
+    metacriticUserScore: item.userScore,
+    description: finalDescription,
+    emblemIcon: _pickGenreEmblem(item.genres),
     posterGradient: LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
@@ -1190,20 +1262,67 @@ GameInfo _buildGameInfoFromDatasetRow({
   );
 }
 
+int _findColumnIndex(List<String> header, List<String> candidates) {
+  for (final candidate in candidates) {
+    final idx = header.indexOf(candidate);
+    if (idx != -1) return idx;
+  }
+  return -1;
+}
+
 /// Arka plan isolate üzerinde çalışan RFC-4180 uyumlu CSV ayrıştırıcı
 List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
   final rows = _parseCsvRows(csvText);
   if (rows.length < 2) return const [];
 
   final header = rows.first.map((h) => h.trim().toLowerCase()).toList();
-  final int nameIdx = header.indexOf('name');
-  final int platformIdx = header.indexOf('platform');
-  final int releaseDateIdx = header.indexOf('release_date');
-  final int metascoreIdx = header.indexOf('metascore');
-  final int userScoreIdx = header.indexOf('user_score');
-  final int developerIdx = header.indexOf('developer');
-  final int publisherIdx = header.indexOf('publisher');
-  final int genreIdx = header.indexOf('genre');
+  final int nameIdx = _findColumnIndex(
+    header,
+    const ['name', 'title', 'game', 'game_name', 'game_title'],
+  );
+  final int platformIdx = _findColumnIndex(
+    header,
+    const ['platform', 'platforms', 'console'],
+  );
+  final int releaseDateIdx = _findColumnIndex(
+    header,
+    const ['release_date', 'release', 'date', 'year', 'release_year'],
+  );
+  final int metascoreIdx = _findColumnIndex(
+    header,
+    const ['metascore', 'meta_score', 'critic_score', 'score'],
+  );
+  final int userScoreIdx = _findColumnIndex(
+    header,
+    const ['user_score', 'userscore', 'user_rating'],
+  );
+  final int reviewVolumeIdx = _findColumnIndex(
+    header,
+    const [
+      'user_reviews',
+      'user_review_count',
+      'critic_reviews',
+      'reviews_count',
+      'num_reviews',
+      'votes',
+    ],
+  );
+  final int developerIdx = _findColumnIndex(
+    header,
+    const ['developer', 'developers', 'dev'],
+  );
+  final int publisherIdx = _findColumnIndex(
+    header,
+    const ['publisher', 'publishers', 'pub'],
+  );
+  final int genreIdx = _findColumnIndex(
+    header,
+    const ['genre', 'genres', 'metagenre', 'tags', 'category'],
+  );
+  final int descriptionIdx = _findColumnIndex(
+    header,
+    const ['description', 'summary', 'about', 'overview', 'details', 'synopsis'],
+  );
 
   if (nameIdx == -1) return const [];
 
@@ -1243,6 +1362,16 @@ List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
       }
     }
 
+    int reviewVolume = 1;
+    if (reviewVolumeIdx != -1 && row.length > reviewVolumeIdx) {
+      final parsedVol = int.tryParse(
+        row[reviewVolumeIdx].replaceAll(RegExp(r'[^0-9]'), ''),
+      );
+      if (parsedVol != null && parsedVol > 0) {
+        reviewVolume = parsedVol;
+      }
+    }
+
     final String developer = developerIdx != -1 && row.length > developerIdx
         ? _cleanListString(row[developerIdx])
         : '';
@@ -1253,6 +1382,14 @@ List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
         ? _parsePythonList(row[genreIdx])
         : const [];
 
+    String rawDesc = '';
+    if (descriptionIdx != -1 && row.length > descriptionIdx) {
+      final candidate = row[descriptionIdx].trim();
+      if (candidate.isNotEmpty && candidate.toLowerCase() != 'nan') {
+        rawDesc = candidate;
+      }
+    }
+
     final existing = groupedGames[key];
     if (existing == null) {
       groupedGames[key] = _MutableMetacriticAccumulator(
@@ -1260,8 +1397,10 @@ List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
         year: yearMatch,
         metascore: metascore,
         userScore: userScore,
+        reviewVolume: reviewVolume,
         developer: developer,
         publisher: publisher,
+        description: rawDesc,
         platforms: <String>{if (platform.isNotEmpty) platform},
         genres: <String>{...genres},
       );
@@ -1270,6 +1409,7 @@ List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
         existing.platforms.add(platform);
       }
       existing.genres.addAll(genres);
+      existing.reviewVolume += reviewVolume;
 
       if (existing.year.isEmpty && yearMatch.isNotEmpty) {
         existing.year = yearMatch;
@@ -1279,6 +1419,9 @@ List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
       }
       if (existing.publisher.isEmpty && publisher.isNotEmpty) {
         existing.publisher = publisher;
+      }
+      if (existing.description.isEmpty && rawDesc.isNotEmpty) {
+        existing.description = rawDesc;
       }
 
       final int? prevMeta = existing.metascore;
@@ -1296,13 +1439,8 @@ List<ParsedMetacriticEntry> _parseMetacriticCsvInIsolate(String csvText) {
   final List<ParsedMetacriticEntry> result =
       groupedGames.values.map((acc) => acc.toEntry()).toList();
 
-  // Metascore + UserScore bazlı sıralama
   result.sort((a, b) {
-    final double scoreA =
-        (a.metascore ?? 0).toDouble() + ((a.userScore ?? 0.0) * 10.0);
-    final double scoreB =
-        (b.metascore ?? 0).toDouble() + ((b.userScore ?? 0.0) * 10.0);
-    final cmp = scoreB.compareTo(scoreA);
+    final cmp = b.popularityScore.compareTo(a.popularityScore);
     if (cmp != 0) return cmp;
     return a.title.compareTo(b.title);
   });
@@ -1454,7 +1592,6 @@ const List<FriendFeedReview> friendFeedReviews = [
   ),
 ];
 
-// Wishlist'te olan oyunlar kesinlikle Played veya Played recently listelerinde yer almaz.
 class UserLibraryState {
   final List<GameInfo> favoriteGames;
   final List<GameInfo> playedRecentlyGames;
@@ -1649,7 +1786,7 @@ class PlayedApp extends StatelessWidget {
   }
 }
 
-// 1. EKRAN: WELCOME (Delay + 800ms Spring Smart Animate)
+// 1. EKRAN: WELCOME
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -1687,11 +1824,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   return FadeTransition(
                     opacity: CurvedAnimation(
                       parent: animation,
-                      curve: const Interval(
-                        0.0,
-                        0.6,
-                        curve: Curves.easeOut,
-                      ),
+                      curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
                     ),
                     child: Transform.translate(
                       offset: Offset(0, (1 - springValue) * 40),
@@ -1736,7 +1869,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 }
 
-// 2. EKRAN: LOGIN (450x917 - Tam doğrulamalı giriş ekranı)
+// 2. EKRAN: LOGIN
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -2118,7 +2251,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-// 3. EKRAN: SIGN UP (412x917 - Form doğrulamalı kayıt ekranı)
+// 3. EKRAN: SIGN UP
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -2517,7 +2650,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// 4. EKRAN: FEED / HOME (412x917 - Metacritic GitHub datasetinden beslenen Trending & Arkadaş yorumları)
+// 4. EKRAN: FEED / HOME
 class FeedHomeScreen extends StatefulWidget {
   const FeedHomeScreen({super.key});
 
@@ -2535,7 +2668,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
         return ValueListenableBuilder<MetacriticDatasetState>(
           valueListenable: MetacriticRepository.instance.state,
           builder: (context, datasetState, _) {
-            final trendingGames = datasetState.games.take(60).toList();
+            final trendingGames = datasetState.games;
 
             return SafeArea(
               child: Center(
@@ -2559,34 +2692,65 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: theme.surface.withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: datasetState.isLoading
-                                  ? SizedBox(
-                                      width: 11,
-                                      height: 11,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 1.6,
-                                        color: theme.primaryText,
+                            GestureDetector(
+                              onTap: () {
+                                if (!datasetState.isLoading) {
+                                  MetacriticRepository.instance
+                                      .loadFromGitHub(forceRefresh: true);
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: datasetState.errorMessage != null
+                                      ? const Color(0xFFB91C1C)
+                                          .withValues(alpha: 0.35)
+                                      : theme.surface.withValues(alpha: 0.45),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: datasetState.isLoading
+                                    ? SizedBox(
+                                        width: 11,
+                                        height: 11,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 1.6,
+                                          color: theme.primaryText,
+                                        ),
+                                      )
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (datasetState.errorMessage !=
+                                              null) ...[
+                                            const Icon(
+                                              Icons.refresh,
+                                              size: 11,
+                                              color: Color(0xFFF87171),
+                                            ),
+                                            const SizedBox(width: 3),
+                                          ],
+                                          Text(
+                                            datasetState.isLoadedFromGitHub
+                                                ? 'Top ${datasetState.games.length}'
+                                                : (datasetState.errorMessage !=
+                                                        null
+                                                    ? tr(
+                                                        'Offline · Retry',
+                                                        'Çevrimdışı · Yenile',
+                                                      )
+                                                    : '${datasetState.games.length} ${tr('games', 'oyun')}'),
+                                            style: TextStyle(
+                                              color: theme.primaryText,
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    )
-                                  : Text(
-                                      datasetState.isLoadedFromGitHub
-                                          ? 'Metacritic · ${datasetState.games.length}'
-                                          : '${datasetState.games.length} ${tr('games', 'oyun')}',
-                                      style: TextStyle(
-                                        color: theme.primaryText,
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                              ),
                             ),
                           ],
                         ),
@@ -2725,6 +2889,17 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                   ),
                   child: Stack(
                     children: [
+                      if (game.emblemIcon != null)
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 18.0),
+                            child: Icon(
+                              game.emblemIcon,
+                              size: 46,
+                              color: Colors.white.withValues(alpha: 0.22),
+                            ),
+                          ),
+                        ),
                       Positioned(
                         top: 7,
                         left: 7,
@@ -2734,7 +2909,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.55),
+                            color: Colors.black.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
@@ -2758,7 +2933,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.55),
+                            color: Colors.black.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Row(
@@ -2791,7 +2966,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                             horizontal: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.48),
+                            color: Colors.black.withValues(alpha: 0.52),
                             borderRadius: const BorderRadius.vertical(
                               bottom: Radius.circular(8),
                             ),
@@ -2929,41 +3104,12 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
+                    _buildGamePosterCard(
+                      context: context,
+                      game: game,
                       width: 66,
                       height: 94,
-                      decoration: BoxDecoration(
-                        gradient: game.posterGradient,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 4,
-                            horizontal: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(6),
-                            ),
-                          ),
-                          child: Text(
-                            game.posterTitle,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFFFD54F),
-                              fontWeight: FontWeight.w900,
-                              fontSize: 7.5,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ),
-                      ),
+                      fontSize: 7.5,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -3019,7 +3165,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
   }
 }
 
-// 5. EKRAN: SEARCH (412x917 - Metacritic GitHub veri setinde akıllı sıralamalı arama)
+// 5. EKRAN: SEARCH
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -3073,22 +3219,18 @@ class _SearchScreenState extends State<SearchScreen> {
     final titleWords = title.split(RegExp(r"[\s:\-']+"));
     final companyWords = company.split(RegExp(r"[\s:\-']+"));
 
-    // 1. Öncelik: Oyun adı
     if (title == query) return 0;
     if (title.startsWith(query)) return 1;
     if (titleWords.any((w) => w.startsWith(query))) return 2;
     if (title.contains(query)) return 3;
 
-    // 2. Öncelik: Yapımcı / Yayıncı adı
     if (company == query || publisher == query) return 4;
     if (company.startsWith(query) || publisher.startsWith(query)) return 5;
     if (companyWords.any((w) => w.startsWith(query))) return 6;
     if (company.contains(query) || publisher.contains(query)) return 7;
 
-    // 3. Öncelik: Tür (Genre)
     if (genreStr.contains(query)) return 8;
 
-    // 4. Öncelik: Çıkış yılı
     if (year.startsWith(query)) return 9;
     if (year.contains(query)) return 10;
 
@@ -3108,7 +3250,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (priorityCompare != 0) return priorityCompare;
       return a.game.title.compareTo(b.game.title);
     });
-    return scored.take(100).map((entry) => entry.game).toList();
+    return scored.map((entry) => entry.game).toList();
   }
 
   @override
@@ -3197,8 +3339,8 @@ class _SearchScreenState extends State<SearchScreen> {
                             if (datasetState.isLoading)
                               Text(
                                 tr(
-                                  'Syncing Metacritic...',
-                                  'Metacritic yükleniyor...',
+                                  'Loading 500 games...',
+                                  '500 oyun yükleniyor...',
                                 ),
                                 style: TextStyle(
                                   color: theme.secondaryText,
@@ -3282,33 +3424,48 @@ class _SearchScreenState extends State<SearchScreen> {
                 gradient: game.posterGradient,
                 borderRadius: BorderRadius.circular(5),
               ),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 3,
-                    horizontal: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(5),
+              child: Stack(
+                children: [
+                  if (game.emblemIcon != null)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: Icon(
+                          game.emblemIcon,
+                          size: 22,
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                    ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 3,
+                        horizontal: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(5),
+                        ),
+                      ),
+                      child: Text(
+                        game.posterTitle,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFFFD54F),
+                          fontWeight: FontWeight.w900,
+                          fontSize: 6.5,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
                     ),
                   ),
-                  child: Text(
-                    game.posterTitle,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFFFD54F),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 6.5,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
+                ],
               ),
             ),
             const SizedBox(width: 14),
@@ -3397,7 +3554,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-// 6. EKRAN: GAME DETAIL (412x917 - Metascore, Platform ve Tür bilgisiyle zenginleştirilmiş)
+// 6. EKRAN: GAME DETAIL
 class GameDetailScreen extends StatelessWidget {
   final GameInfo game;
 
@@ -3554,27 +3711,45 @@ class GameDetailScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 4,
-                                    horizontal: 2,
-                                  ),
-                                  color: Colors.black.withValues(alpha: 0.5),
-                                  child: Text(
-                                    game.posterTitle,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color(0xFFFFD54F),
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 9,
+                              child: Stack(
+                                children: [
+                                  if (game.emblemIcon != null)
+                                    Center(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 14.0),
+                                        child: Icon(
+                                          game.emblemIcon,
+                                          size: 34,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.25),
+                                        ),
+                                      ),
+                                    ),
+                                  Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                        horizontal: 2,
+                                      ),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.55),
+                                      child: Text(
+                                        game.posterTitle,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Color(0xFFFFD54F),
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 9,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],
@@ -3806,7 +3981,7 @@ class GameDetailScreen extends StatelessWidget {
   }
 }
 
-// 7. EKRAN: LOG / EDIT REVIEW SCREEN (412x917 - Played / Like / Wishlist senkronize)
+// 7. EKRAN: LOG / EDIT REVIEW SCREEN
 class LogScreen extends StatefulWidget {
   final GameInfo game;
   final UserReviewEntry? existingReview;
@@ -3981,27 +4156,45 @@ class _LogScreenState extends State<LogScreen> {
                                   ),
                                 ],
                               ),
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 4,
-                                    horizontal: 2,
-                                  ),
-                                  color: Colors.black.withValues(alpha: 0.5),
-                                  child: Text(
-                                    game.posterTitle,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color(0xFFFFD54F),
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 9,
+                              child: Stack(
+                                children: [
+                                  if (game.emblemIcon != null)
+                                    Center(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 14.0),
+                                        child: Icon(
+                                          game.emblemIcon,
+                                          size: 34,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.25),
+                                        ),
+                                      ),
+                                    ),
+                                  Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                        horizontal: 2,
+                                      ),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.55),
+                                      child: Text(
+                                        game.posterTitle,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Color(0xFFFFD54F),
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 9,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],
@@ -4188,7 +4381,7 @@ class _LogScreenState extends State<LogScreen> {
   }
 }
 
-// 8. EKRAN: PROFILE (412x1319 - Sağ üstte profil düzenleme + Menüde App Settings)
+// 8. EKRAN: PROFILE
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -4521,7 +4714,7 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-// UYGULAMA AYARLARI EKRANI (Tema Seçici, Dil Seçici - Hover & Anlık Güncelleme)
+// UYGULAMA AYARLARI EKRANI
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key});
 
@@ -4878,7 +5071,7 @@ class AppSettingsScreen extends StatelessWidget {
   }
 }
 
-// PROFİL DÜZENLEME EKRANI (Edit Profile)
+// PROFİL DÜZENLEME EKRANI
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -5163,7 +5356,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 }
 
-// 9. EKRAN: MY GAMES (412x917 - Wishlist oyunları Played kısmında yer almaz)
+// 9. EKRAN: MY GAMES
 class MyGamesScreen extends StatelessWidget {
   const MyGamesScreen({super.key});
 
@@ -5297,7 +5490,7 @@ class MyGamesScreen extends StatelessWidget {
   }
 }
 
-// 10. EKRAN: FOLLOWERS (412x917 - No scrolling)
+// 10. EKRAN: FOLLOWERS
 class FollowersScreen extends StatelessWidget {
   const FollowersScreen({super.key});
 
@@ -5408,7 +5601,7 @@ class FollowersScreen extends StatelessWidget {
   }
 }
 
-// 11. EKRAN: FOLLOWING (412x917 - No scrolling)
+// 11. EKRAN: FOLLOWING
 class FollowingScreen extends StatelessWidget {
   const FollowingScreen({super.key});
 
@@ -5519,7 +5712,7 @@ class FollowingScreen extends StatelessWidget {
   }
 }
 
-// 12. EKRAN: REVIEWS (412x917 - Yorumları editleme butonu ile)
+// 12. EKRAN: REVIEWS
 class ReviewsScreen extends StatelessWidget {
   const ReviewsScreen({super.key});
 
@@ -5721,33 +5914,48 @@ class ReviewsScreen extends StatelessWidget {
                   gradient: game.posterGradient,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 5,
-                      horizontal: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(10),
+                child: Stack(
+                  children: [
+                    if (game.emblemIcon != null)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16.0),
+                          child: Icon(
+                            game.emblemIcon,
+                            size: 36,
+                            color: Colors.white.withValues(alpha: 0.25),
+                          ),
+                        ),
+                      ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 5,
+                          horizontal: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          borderRadius: const BorderRadius.vertical(
+                            bottom: Radius.circular(10),
+                          ),
+                        ),
+                        child: Text(
+                          game.posterTitle,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: const Color(0xFFFFD54F),
+                            fontWeight: FontWeight.w900,
+                            fontSize: posterFontSize,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
                       ),
                     ),
-                    child: Text(
-                      game.posterTitle,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: const Color(0xFFFFD54F),
-                        fontWeight: FontWeight.w900,
-                        fontSize: posterFontSize,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ),
               const SizedBox(width: 16),
@@ -5772,7 +5980,7 @@ class ReviewsScreen extends StatelessWidget {
   }
 }
 
-// ALT NAVİGASYON VE SAYFA GEÇİŞLERİ
+// ALT NAVİGASYON
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
@@ -5918,25 +6126,45 @@ Widget _buildGamePosterCard({
         gradient: game.posterGradient,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          color: Colors.black.withValues(alpha: 0.45),
-          child: Text(
-            game.posterTitle,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: const Color(0xFFFFD54F),
-              fontWeight: FontWeight.w900,
-              fontSize: fontSize,
-              letterSpacing: 0.6,
+      child: Stack(
+        children: [
+          if (game.emblemIcon != null)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16.0),
+                child: Icon(
+                  game.emblemIcon,
+                  size: width * 0.36,
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
+              ),
+            ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.55),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(4),
+                ),
+              ),
+              child: Text(
+                game.posterTitle,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: const Color(0xFFFFD54F),
+                  fontWeight: FontWeight.w900,
+                  fontSize: fontSize,
+                  letterSpacing: 0.6,
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     ),
   );
