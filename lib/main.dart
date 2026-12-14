@@ -100,6 +100,31 @@ const List<AppThemePalette> allAppThemes = [
 final ValueNotifier<AppThemePalette> appThemeNotifier =
     ValueNotifier<AppThemePalette>(bordeauxTheme);
 
+/// Tema veya dil değiştiğinde sarılı olduğu ekranı anında yeniden çizer.
+class AppThemeLangBuilder extends StatelessWidget {
+  final Widget Function(
+    BuildContext context,
+    AppThemePalette theme,
+    AppLanguage lang,
+  ) builder;
+
+  const AppThemeLangBuilder({super.key, required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([appThemeNotifier, appLanguageNotifier]),
+      builder: (context, _) {
+        return builder(
+          context,
+          appThemeNotifier.value,
+          appLanguageNotifier.value,
+        );
+      },
+    );
+  }
+}
+
 class UserProfileData {
   final String username;
   final String bio;
@@ -1228,23 +1253,16 @@ class PlayedApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<AppThemePalette>(
-      valueListenable: appThemeNotifier,
+    return AppThemeLangBuilder(
       builder: (context, theme, _) {
-        return ValueListenableBuilder<AppLanguage>(
-          valueListenable: appLanguageNotifier,
-          builder: (context, _, _) {
-            return MaterialApp(
-              debugShowCheckedModeBanner: false,
-              title: 'Played',
-              theme: ThemeData(
-                scaffoldBackgroundColor: theme.scaffoldBg,
-                brightness:
-                    theme.isLight ? Brightness.light : Brightness.dark,
-              ),
-              home: const WelcomeScreen(),
-            );
-          },
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Played',
+          theme: ThemeData(
+            scaffoldBackgroundColor: theme.scaffoldBg,
+            brightness: theme.isLight ? Brightness.light : Brightness.dark,
+          ),
+          home: const WelcomeScreen(),
         );
       },
     );
@@ -1311,26 +1329,29 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      body: Center(
-        child: Hero(
-          tag: 'played_logo',
-          child: Material(
-            color: Colors.transparent,
-            child: Text(
-              'played',
-              style: TextStyle(
-                color: theme.primaryText,
-                fontSize: 42,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          body: Center(
+            child: Hero(
+              tag: 'played_logo',
+              child: Material(
+                color: Colors.transparent,
+                child: Text(
+                  'played',
+                  style: TextStyle(
+                    color: theme.primaryText,
+                    fontSize: 42,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1341,86 +1362,93 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 450),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 48.0),
-              child: Column(
-                children: [
-                  const Spacer(flex: 2),
-                  Hero(
-                    tag: 'played_logo',
-                    child: Material(
-                      color: Colors.transparent,
-                      child: Text(
-                        'played',
-                        style: TextStyle(
-                          color: theme.primaryText,
-                          fontSize: 40,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const Spacer(flex: 2),
-                  _buildInputBox(tr('Username / Email', 'Kullanıcı Adı / E-posta')),
-                  const SizedBox(height: 18),
-                  _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
-                  const SizedBox(height: 14),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignUpScreen(),
-                        ),
-                      );
-                    },
-                    child: Text.rich(
-                      TextSpan(
-                        text: tr("Don't have an account? ", 'Hesabın yok mu? '),
-                        style: TextStyle(
-                          color: theme.secondaryText,
-                          fontSize: 12,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: tr('Sign up', 'Kayıt ol'),
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 450),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 48.0),
+                  child: Column(
+                    children: [
+                      const Spacer(flex: 2),
+                      Hero(
+                        tag: 'played_logo',
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Text(
+                            'played',
                             style: TextStyle(
                               color: theme.primaryText,
+                              fontSize: 40,
                               fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      const Spacer(flex: 2),
+                      _buildInputBox(
+                        tr('Username / Email', 'Kullanıcı Adı / E-posta'),
+                      ),
+                      const SizedBox(height: 18),
+                      _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
+                      const SizedBox(height: 14),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const SignUpScreen(),
+                            ),
+                          );
+                        },
+                        child: Text.rich(
+                          TextSpan(
+                            text: tr(
+                              "Don't have an account? ",
+                              'Hesabın yok mu? ',
+                            ),
+                            style: TextStyle(
+                              color: theme.secondaryText,
+                              fontSize: 12,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: tr('Sign up', 'Kayıt ol'),
+                                style: TextStyle(
+                                  color: theme.primaryText,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 36),
+                      _buildSubmitButton(tr('Submit', 'Giriş Yap'), () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            settings: const RouteSettings(name: '/main'),
+                            builder: (context) => const MainNavigationScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      }),
+                      const Spacer(flex: 3),
+                    ],
                   ),
-                  const SizedBox(height: 36),
-                  _buildSubmitButton(tr('Submit', 'Giriş Yap'), () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        settings: const RouteSettings(name: '/main'),
-                        builder: (context) => const MainNavigationScreen(),
-                      ),
-                      (route) => false,
-                    );
-                  }),
-                  const Spacer(flex: 3),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1438,120 +1466,122 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 42.0),
-              child: Column(
-                children: [
-                  const Spacer(flex: 2),
-                  Text(
-                    'played',
-                    style: TextStyle(
-                      color: theme.primaryText,
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const Spacer(flex: 2),
-                  _buildInputBox(tr('Username', 'Kullanıcı Adı')),
-                  const SizedBox(height: 15),
-                  _buildInputBox(tr('Email', 'E-posta')),
-                  const SizedBox(height: 15),
-                  _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
-                  const SizedBox(height: 15),
-                  _buildInputBox(
-                    tr('Confirm Password', 'Şifreyi Onayla'),
-                    isPassword: true,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 42.0),
+                  child: Column(
                     children: [
-                      SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: Checkbox(
-                          value: _agreed,
-                          activeColor: theme.surface,
-                          checkColor: theme.primaryText,
-                          side: BorderSide(
-                            color: theme.secondaryText,
-                            width: 1.5,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          onChanged: (val) =>
-                              setState(() => _agreed = val ?? false),
+                      const Spacer(flex: 2),
+                      Text(
+                        'played',
+                        style: TextStyle(
+                          color: theme.primaryText,
+                          fontSize: 36,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.2,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            text: tr(
-                              'I agree to the ',
-                              'Şunları kabul ediyorum: ',
-                            ),
-                            style: TextStyle(
-                              color: theme.secondaryText,
-                              fontSize: 10.5,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: tr(
-                                  'Terms of Services',
-                                  'Kullanım Koşulları',
-                                ),
-                                style: TextStyle(
-                                  color: theme.primaryText,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              TextSpan(text: tr(' and ', ' ve ')),
-                              TextSpan(
-                                text: tr(
-                                  'Privacy Policy',
-                                  'Gizlilik Politikası',
-                                ),
-                                style: TextStyle(
-                                  color: theme.primaryText,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      const Spacer(flex: 2),
+                      _buildInputBox(tr('Username', 'Kullanıcı Adı')),
+                      const SizedBox(height: 15),
+                      _buildInputBox(tr('Email', 'E-posta')),
+                      const SizedBox(height: 15),
+                      _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
+                      const SizedBox(height: 15),
+                      _buildInputBox(
+                        tr('Confirm Password', 'Şifreyi Onayla'),
+                        isPassword: true,
                       ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: Checkbox(
+                              value: _agreed,
+                              activeColor: theme.surface,
+                              checkColor: theme.primaryText,
+                              side: BorderSide(
+                                color: theme.secondaryText,
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              onChanged: (val) =>
+                                  setState(() => _agreed = val ?? false),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                text: tr(
+                                  'I agree to the ',
+                                  'Şunları kabul ediyorum: ',
+                                ),
+                                style: TextStyle(
+                                  color: theme.secondaryText,
+                                  fontSize: 10.5,
+                                ),
+                                children: [
+                                  TextSpan(
+                                    text: tr(
+                                      'Terms of Services',
+                                      'Kullanım Koşulları',
+                                    ),
+                                    style: TextStyle(
+                                      color: theme.primaryText,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  TextSpan(text: tr(' and ', ' ve ')),
+                                  TextSpan(
+                                    text: tr(
+                                      'Privacy Policy',
+                                      'Gizlilik Politikası',
+                                    ),
+                                    style: TextStyle(
+                                      color: theme.primaryText,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      _buildSubmitButton(tr('Submit', 'Kayıt Ol'), () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            settings: const RouteSettings(name: '/main'),
+                            builder: (context) => const MainNavigationScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      }),
+                      const Spacer(flex: 3),
                     ],
                   ),
-                  const SizedBox(height: 30),
-                  _buildSubmitButton(tr('Submit', 'Kayıt Ol'), () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        settings: const RouteSettings(name: '/main'),
-                        builder: (context) => const MainNavigationScreen(),
-                      ),
-                      (route) => false,
-                    );
-                  }),
-                  const Spacer(flex: 3),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -1584,81 +1614,87 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 412),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                Text(
-                  'played',
-                  style: TextStyle(
-                    color: theme.primaryText,
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 412),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
                   children: [
-                    Expanded(
-                      child: _buildSectionTabButton(
-                        label: tr('Trending', 'Trendler'),
-                        isSelected: _selectedSection == 0,
-                        onTap: () => setState(() => _selectedSection = 0),
+                    const SizedBox(height: 16),
+                    Text(
+                      'played',
+                      style: TextStyle(
+                        color: theme.primaryText,
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildSectionTabButton(
+                            theme: theme,
+                            label: tr('Trending', 'Trendler'),
+                            isSelected: _selectedSection == 0,
+                            onTap: () => setState(() => _selectedSection = 0),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildSectionTabButton(
+                            theme: theme,
+                            label: tr(
+                              'Reviews from friends',
+                              'Arkadaş yorumları',
+                            ),
+                            isSelected: _selectedSection == 1,
+                            onTap: () => setState(() => _selectedSection = 1),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                     Expanded(
-                      child: _buildSectionTabButton(
-                        label: tr('Reviews from friends', 'Arkadaş yorumları'),
-                        isSelected: _selectedSection == 1,
-                        onTap: () => setState(() => _selectedSection = 1),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: theme.surface.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: theme.surface.withValues(alpha: 0.5),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: _selectedSection == 0
+                              ? _buildTrendingGrid(theme)
+                              : _buildFriendsReviewsList(theme),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: theme.surface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: theme.surface.withValues(alpha: 0.5),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: _selectedSection == 0
-                          ? _buildTrendingGrid()
-                          : _buildFriendsReviewsList(),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _buildSectionTabButton({
+    required AppThemePalette theme,
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    final theme = appThemeNotifier.value;
-
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -1692,9 +1728,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
     );
   }
 
-  Widget _buildTrendingGrid() {
-    final theme = appThemeNotifier.value;
-
+  Widget _buildTrendingGrid(AppThemePalette theme) {
     return GridView.builder(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(12),
@@ -1843,8 +1877,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
     );
   }
 
-  Widget _buildFriendsReviewsList() {
-    final theme = appThemeNotifier.value;
+  Widget _buildFriendsReviewsList(AppThemePalette theme) {
     final bool isTr = appLanguageNotifier.value == AppLanguage.tr;
 
     return ListView.separated(
@@ -2110,133 +2143,135 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-    final trimmed = _query.trim().toLowerCase();
-    final List<GameInfo> displayedGames = trimmed.isEmpty
-        ? _recentlySearchedGames
-        : _searchAndRankGames(trimmed);
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        final trimmed = _query.trim().toLowerCase();
+        final List<GameInfo> displayedGames = trimmed.isEmpty
+            ? _recentlySearchedGames
+            : _searchAndRankGames(trimmed);
 
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 412),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-                Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: theme.surface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (value) => setState(() => _query = value),
-                    style: TextStyle(
-                      color: theme.primaryText,
-                      fontSize: 14,
+        return SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 412),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20),
+                    Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: theme.surface,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (value) => setState(() => _query = value),
+                        style: TextStyle(
+                          color: theme.primaryText,
+                          fontSize: 14,
+                        ),
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: theme.secondaryText,
+                            size: 20,
+                          ),
+                          suffixIcon: _query.isNotEmpty
+                              ? IconButton(
+                                  icon: Icon(
+                                    Icons.close,
+                                    color: theme.secondaryText,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _query = '');
+                                  },
+                                )
+                              : null,
+                          hintText: tr('Search', 'Ara'),
+                          hintStyle: TextStyle(
+                            color: theme.secondaryText,
+                            fontSize: 14,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 11),
+                        ),
+                      ),
                     ),
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.search,
+                    const SizedBox(height: 18),
+                    Text(
+                      trimmed.isEmpty
+                          ? tr('Recently searched', 'Son arananlar')
+                          : '${tr('Results', 'Sonuçlar')} (${displayedGames.length})',
+                      style: TextStyle(
                         color: theme.secondaryText,
-                        size: 20,
-                      ),
-                      suffixIcon: _query.isNotEmpty
-                          ? IconButton(
-                              icon: Icon(
-                                Icons.close,
-                                color: theme.secondaryText,
-                                size: 18,
-                              ),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _query = '');
-                              },
-                            )
-                          : null,
-                      hintText: tr('Search', 'Ara'),
-                      hintStyle: TextStyle(
-                        color: theme.secondaryText,
-                        fontSize: 14,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  trimmed.isEmpty
-                      ? tr('Recently searched', 'Son arananlar')
-                      : '${tr('Results', 'Sonuçlar')} (${displayedGames.length})',
-                  style: TextStyle(
-                    color: theme.secondaryText,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: theme.surface.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: theme.surface.withValues(alpha: 0.5),
-                        width: 0.8,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: displayedGames.isEmpty
-                          ? Center(
-                              child: Text(
-                                tr(
-                                  'No matching games found.',
-                                  'Eşleşen oyun bulunamadı.',
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        decoration: BoxDecoration(
+                          color: theme.surface.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: theme.surface.withValues(alpha: 0.5),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: displayedGames.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    tr(
+                                      'No matching games found.',
+                                      'Eşleşen oyun bulunamadı.',
+                                    ),
+                                    style: TextStyle(
+                                      color: theme.secondaryText,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                )
+                              : ListView.separated(
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  itemCount: displayedGames.length,
+                                  separatorBuilder: (_, _) => Divider(
+                                    color: theme.surface.withValues(alpha: 0.4),
+                                    height: 14,
+                                    thickness: 0.6,
+                                  ),
+                                  itemBuilder: (context, index) {
+                                    final game = displayedGames[index];
+                                    return _buildSearchGameRow(theme, game);
+                                  },
                                 ),
-                                style: TextStyle(
-                                  color: theme.secondaryText,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              itemCount: displayedGames.length,
-                              separatorBuilder: (_, _) => Divider(
-                                color: theme.surface.withValues(alpha: 0.4),
-                                height: 14,
-                                thickness: 0.6,
-                              ),
-                              itemBuilder: (context, index) {
-                                final game = displayedGames[index];
-                                return _buildSearchGameRow(game);
-                              },
-                            ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildSearchGameRow(GameInfo game) {
-    final theme = appThemeNotifier.value;
-
+  Widget _buildSearchGameRow(AppThemePalette theme, GameInfo game) {
     return InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: () => _openGameDetail(game),
@@ -2347,279 +2382,286 @@ class GameDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-    final bannerColors = [
-      game.bannerColors[0],
-      game.bannerColors[1],
-      theme.scaffoldBg,
-    ];
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        final bannerColors = [
+          game.bannerColors[0],
+          game.bannerColors[1],
+          theme.scaffoldBg,
+        ];
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 412),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 412),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 200,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: bannerColors,
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 8.0, top: 4.0),
-                          child: IconButton(
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new,
-                              color: Color(0xFFE4CBBF),
-                              size: 20,
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 200,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: bannerColors,
+                          ),
+                        ),
+                        child: SafeArea(
+                          child: Align(
+                            alignment: Alignment.topLeft,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 8.0, top: 4.0),
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new,
+                                  color: Color(0xFFE4CBBF),
+                                  size: 20,
+                                ),
+                                onPressed: () => Navigator.pop(context),
+                              ),
                             ),
-                            onPressed: () => Navigator.pop(context),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 24,
-                    right: 24,
-                    bottom: -24,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 8,
-                                runSpacing: 2,
+                      Positioned(
+                        left: 24,
+                        right: 24,
+                        bottom: -24,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    game.title,
-                                    style: TextStyle(
-                                      color: theme.primaryText,
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                  Wrap(
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 2,
                                     children: [
-                                      Icon(
-                                        Icons.star,
-                                        color: theme.starColor,
-                                        size: 16,
-                                      ),
-                                      const SizedBox(width: 3),
                                       Text(
-                                        game.averageRating.toStringAsFixed(1),
+                                        game.title,
                                         style: TextStyle(
                                           color: theme.primaryText,
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w600,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
                                         ),
+                                      ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.star,
+                                            color: theme.starColor,
+                                            size: 16,
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            game.averageRating
+                                                .toStringAsFixed(1),
+                                            style: TextStyle(
+                                              color: theme.primaryText,
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${game.year} · ${game.company}',
+                                    style: TextStyle(
+                                      color: theme.secondaryText,
+                                      fontSize: 12,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${game.year} · ${game.company}',
-                                style: TextStyle(
-                                  color: theme.secondaryText,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 82,
-                          height: 118,
-                          decoration: BoxDecoration(
-                            gradient: game.posterGradient,
-                            borderRadius: BorderRadius.circular(6),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 4,
-                                horizontal: 2,
-                              ),
-                              color: Colors.black.withValues(alpha: 0.5),
-                              child: Text(
-                                game.posterTitle,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFFFFD54F),
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 9,
-                                ),
-                              ),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 36),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr('Game Details', 'Oyun Detayları'),
-                        style: TextStyle(
-                          color: theme.primaryText,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        game.description,
-                        style: TextStyle(
-                          color: theme.secondaryText,
-                          fontSize: 12,
-                          height: 1.45,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Center(
-                        child: SizedBox(
-                          height: 36,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              UserReviewEntry? existing;
-                              for (final item in userReviewsNotifier.value) {
-                                if (item.game.title == game.title) {
-                                  existing = item;
-                                  break;
-                                }
-                              }
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => LogScreen(
-                                    game: game,
-                                    existingReview: existing,
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 82,
+                              height: 118,
+                              decoration: BoxDecoration(
+                                gradient: game.posterGradient,
+                                borderRadius: BorderRadius.circular(6),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 2,
+                                  ),
+                                  color: Colors.black.withValues(alpha: 0.5),
+                                  child: Text(
+                                    game.posterTitle,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFFD54F),
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 9,
+                                    ),
                                   ),
                                 ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: theme.surface,
-                              foregroundColor: theme.primaryText,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 32,
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              elevation: 0,
                             ),
-                            child: Text(
-                              tr('Rate or log', 'Puanla veya kaydet'),
-                              style: const TextStyle(fontSize: 12.5),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        tr('User Reviews', 'Kullanıcı Yorumları'),
-                        style: TextStyle(
-                          color: theme.primaryText,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 14),
-                          decoration: BoxDecoration(
-                            color: theme.surface.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: theme.surface.withValues(alpha: 0.5),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: ListView(
-                              physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(
-                                14,
-                                14,
-                                14,
-                                2,
-                              ),
-                              children: game.reviews
-                                  .map(
-                                    (review) => _buildReviewItem(
-                                      username: review.username,
-                                      rating: review.rating,
-                                      comment: review.comment,
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                          ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 36),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tr('Game Details', 'Oyun Detayları'),
+                            style: TextStyle(
+                              color: theme.primaryText,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            game.description,
+                            style: TextStyle(
+                              color: theme.secondaryText,
+                              fontSize: 12,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Center(
+                            child: SizedBox(
+                              height: 36,
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  UserReviewEntry? existing;
+                                  for (final item
+                                      in userReviewsNotifier.value) {
+                                    if (item.game.title == game.title) {
+                                      existing = item;
+                                      break;
+                                    }
+                                  }
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => LogScreen(
+                                        game: game,
+                                        existingReview: existing,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: theme.surface,
+                                  foregroundColor: theme.primaryText,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 32,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: Text(
+                                  tr('Rate or log', 'Puanla veya kaydet'),
+                                  style: const TextStyle(fontSize: 12.5),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            tr('User Reviews', 'Kullanıcı Yorumları'),
+                            style: TextStyle(
+                              color: theme.primaryText,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 14),
+                              decoration: BoxDecoration(
+                                color: theme.surface.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: theme.surface.withValues(alpha: 0.5),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: ListView(
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    14,
+                                    14,
+                                    14,
+                                    2,
+                                  ),
+                                  children: game.reviews
+                                      .map(
+                                        (review) => _buildReviewItem(
+                                          theme: theme,
+                                          username: review.username,
+                                          rating: review.rating,
+                                          comment: review.comment,
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 0),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 0),
+        );
+      },
     );
   }
 
   Widget _buildReviewItem({
+    required AppThemePalette theme,
     required String username,
     required double rating,
     required String comment,
   }) {
-    final theme = appThemeNotifier.value;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 14.0),
       child: Row(
@@ -2757,276 +2799,285 @@ class _LogScreenState extends State<LogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-    final game = widget.game;
-    final bool isEditing = widget.existingReview != null;
-    final bannerColors = [
-      game.bannerColors[0],
-      game.bannerColors[1],
-      theme.scaffoldBg,
-    ];
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        final game = widget.game;
+        final bool isEditing = widget.existingReview != null;
+        final bannerColors = [
+          game.bannerColors[0],
+          game.bannerColors[1],
+          theme.scaffoldBg,
+        ];
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 412),
-          child: Column(
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 412),
+              child: Column(
                 children: [
-                  Container(
-                    height: 200,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: bannerColors,
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 8.0, top: 4.0),
-                          child: IconButton(
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new,
-                              color: Color(0xFFE4CBBF),
-                              size: 20,
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        height: 200,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: bannerColors,
+                          ),
+                        ),
+                        child: SafeArea(
+                          child: Align(
+                            alignment: Alignment.topLeft,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 8.0, top: 4.0),
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new,
+                                  color: Color(0xFFE4CBBF),
+                                  size: 20,
+                                ),
+                                onPressed: () => Navigator.pop(context),
+                              ),
                             ),
-                            onPressed: () => Navigator.pop(context),
                           ),
                         ),
                       ),
-                    ),
+                      Positioned(
+                        left: 24,
+                        right: 24,
+                        bottom: -24,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    game.title,
+                                    style: TextStyle(
+                                      color: theme.primaryText,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${game.year} · ${game.company}',
+                                    style: TextStyle(
+                                      color: theme.secondaryText,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 82,
+                              height: 118,
+                              decoration: BoxDecoration(
+                                gradient: game.posterGradient,
+                                borderRadius: BorderRadius.circular(6),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 2,
+                                  ),
+                                  color: Colors.black.withValues(alpha: 0.5),
+                                  child: Text(
+                                    game.posterTitle,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFFD54F),
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 9,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  Positioned(
-                    left: 24,
-                    right: 24,
-                    bottom: -24,
+                  const Spacer(flex: 2),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 48.0),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                game.title,
-                                style: TextStyle(
-                                  color: theme.primaryText,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${game.year} · ${game.company}',
-                                style: TextStyle(
-                                  color: theme.secondaryText,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
+                        _buildActionIcon(
+                          theme: theme,
+                          icon: _isPlayed
+                              ? Icons.sports_esports
+                              : Icons.sports_esports_outlined,
+                          label: tr('Played', 'Oynandı'),
+                          isActive: _isPlayed,
+                          activeColor: const Color(0xFF4CAF50),
+                          onTap: () => setState(() {
+                            _isPlayed = !_isPlayed;
+                            if (_isPlayed) {
+                              _isWishlist = false;
+                            }
+                          }),
                         ),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 82,
-                          height: 118,
-                          decoration: BoxDecoration(
-                            gradient: game.posterGradient,
-                            borderRadius: BorderRadius.circular(6),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 4,
-                                horizontal: 2,
-                              ),
-                              color: Colors.black.withValues(alpha: 0.5),
-                              child: Text(
-                                game.posterTitle,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFFFFD54F),
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 9,
-                                ),
-                              ),
-                            ),
-                          ),
+                        _buildActionIcon(
+                          theme: theme,
+                          icon:
+                              _isLiked ? Icons.favorite : Icons.favorite_border,
+                          label: tr('Like', 'Beğen'),
+                          isActive: _isLiked,
+                          activeColor: const Color(0xFFFF6B35),
+                          onTap: () => setState(() => _isLiked = !_isLiked),
+                        ),
+                        _buildActionIcon(
+                          theme: theme,
+                          icon: _isWishlist
+                              ? Icons.check_circle
+                              : Icons.add_circle_outline,
+                          label: tr('Wishlist', 'İstek Listesi'),
+                          isActive: _isWishlist,
+                          activeColor: const Color(0xFF3B82F6),
+                          onTap: () => setState(() {
+                            _isWishlist = !_isWishlist;
+                            if (_isWishlist) {
+                              _isPlayed = false;
+                            }
+                          }),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-              const Spacer(flex: 2),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 48.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildActionIcon(
-                      icon: _isPlayed
-                          ? Icons.sports_esports
-                          : Icons.sports_esports_outlined,
-                      label: tr('Played', 'Oynandı'),
-                      isActive: _isPlayed,
-                      activeColor: const Color(0xFF4CAF50),
-                      onTap: () => setState(() {
-                        _isPlayed = !_isPlayed;
-                        if (_isPlayed) {
-                          _isWishlist = false;
-                        }
-                      }),
-                    ),
-                    _buildActionIcon(
-                      icon: _isLiked ? Icons.favorite : Icons.favorite_border,
-                      label: tr('Like', 'Beğen'),
-                      isActive: _isLiked,
-                      activeColor: const Color(0xFFFF6B35),
-                      onTap: () => setState(() => _isLiked = !_isLiked),
-                    ),
-                    _buildActionIcon(
-                      icon: _isWishlist
-                          ? Icons.check_circle
-                          : Icons.add_circle_outline,
-                      label: tr('Wishlist', 'İstek Listesi'),
-                      isActive: _isWishlist,
-                      activeColor: const Color(0xFF3B82F6),
-                      onTap: () => setState(() {
-                        _isWishlist = !_isWishlist;
-                        if (_isWishlist) {
-                          _isPlayed = false;
-                        }
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Divider(
-                color: theme.surface,
-                thickness: 0.6,
-                indent: 24,
-                endIndent: 24,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (index) {
-                  const double starSize = 32.0;
-                  final double fullValue = index + 1.0;
-                  final double halfValue = index + 0.5;
+                  const SizedBox(height: 18),
+                  Divider(
+                    color: theme.surface,
+                    thickness: 0.6,
+                    indent: 24,
+                    endIndent: 24,
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      const double starSize = 32.0;
+                      final double fullValue = index + 1.0;
+                      final double halfValue = index + 0.5;
 
-                  IconData starIcon;
-                  Color starColor;
-                  if (_selectedRating >= fullValue) {
-                    starIcon = Icons.star;
-                    starColor = theme.starColor;
-                  } else if (_selectedRating >= halfValue) {
-                    starIcon = Icons.star_half;
-                    starColor = theme.starColor;
-                  } else {
-                    starIcon = Icons.star_border;
-                    starColor = theme.primaryText;
-                  }
+                      IconData starIcon;
+                      Color starColor;
+                      if (_selectedRating >= fullValue) {
+                        starIcon = Icons.star;
+                        starColor = theme.starColor;
+                      } else if (_selectedRating >= halfValue) {
+                        starIcon = Icons.star_half;
+                        starColor = theme.starColor;
+                      } else {
+                        starIcon = Icons.star_border;
+                        starColor = theme.primaryText;
+                      }
 
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    child: GestureDetector(
-                      onTapUp: (details) {
-                        final bool isLeftHalf =
-                            details.localPosition.dx <= starSize / 2;
-                        final double targetRating =
-                            isLeftHalf ? halfValue : fullValue;
-                        setState(() {
-                          _selectedRating = (_selectedRating == targetRating)
-                              ? 0.0
-                              : targetRating;
-                        });
-                      },
-                      child: Icon(
-                        starIcon,
-                        color: starColor,
-                        size: starSize,
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: GestureDetector(
+                          onTapUp: (details) {
+                            final bool isLeftHalf =
+                                details.localPosition.dx <= starSize / 2;
+                            final double targetRating =
+                                isLeftHalf ? halfValue : fullValue;
+                            setState(() {
+                              _selectedRating =
+                                  (_selectedRating == targetRating)
+                                      ? 0.0
+                                      : targetRating;
+                            });
+                          },
+                          child: Icon(
+                            starIcon,
+                            color: starColor,
+                            size: starSize,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _selectedRating == 0.0
+                        ? tr('Rate', 'Puanla')
+                        : '$_selectedRating / 5',
+                    style: TextStyle(color: theme.secondaryText, fontSize: 11),
+                  ),
+                  const SizedBox(height: 14),
+                  Divider(
+                    color: theme.surface,
+                    thickness: 0.6,
+                    indent: 24,
+                    endIndent: 24,
+                  ),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: TextField(
+                      controller: _reviewController,
+                      maxLines: 4,
+                      style: TextStyle(color: theme.primaryText, fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: tr('Add review...', 'Yorum ekle...'),
+                        hintStyle: TextStyle(
+                          color: theme.secondaryText,
+                          fontSize: 12.5,
+                        ),
+                        border: InputBorder.none,
                       ),
                     ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _selectedRating == 0.0
-                    ? tr('Rate', 'Puanla')
-                    : '$_selectedRating / 5',
-                style: TextStyle(color: theme.secondaryText, fontSize: 11),
-              ),
-              const SizedBox(height: 14),
-              Divider(
-                color: theme.surface,
-                thickness: 0.6,
-                indent: 24,
-                endIndent: 24,
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: TextField(
-                  controller: _reviewController,
-                  maxLines: 4,
-                  style: TextStyle(color: theme.primaryText, fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: tr('Add review...', 'Yorum ekle...'),
-                    hintStyle: TextStyle(
-                      color: theme.secondaryText,
-                      fontSize: 12.5,
-                    ),
-                    border: InputBorder.none,
                   ),
-                ),
+                  const Spacer(flex: 1),
+                  _buildSubmitButton(
+                    isEditing ? tr('Save', 'Kaydet') : tr('Submit', 'Gönder'),
+                    _saveLog,
+                  ),
+                  const Spacer(flex: 2),
+                ],
               ),
-              const Spacer(flex: 1),
-              _buildSubmitButton(
-                isEditing ? tr('Save', 'Kaydet') : tr('Submit', 'Gönder'),
-                _saveLog,
-              ),
-              const Spacer(flex: 2),
-            ],
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, isEditing ? 2 : 0),
+          bottomNavigationBar:
+              _buildSubScreenBottomNav(context, isEditing ? 2 : 0),
+        );
+      },
     );
   }
 
   Widget _buildActionIcon({
+    required AppThemePalette theme,
     required IconData icon,
     required String label,
     required bool isActive,
     required Color activeColor,
     required VoidCallback onTap,
   }) {
-    final theme = appThemeNotifier.value;
-
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -3056,273 +3107,292 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 412),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 12.0, right: 16.0),
-                  child: Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      tooltip: tr('Edit Profile', 'Profili Düzenle'),
-                      icon: Icon(
-                        Icons.edit_outlined,
-                        color: theme.primaryText,
-                        size: 22,
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const EditProfileScreen(),
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 412),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12.0, right: 16.0),
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: IconButton(
+                          tooltip: tr('Edit Profile', 'Profili Düzenle'),
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: theme.primaryText,
+                            size: 22,
                           ),
-                        );
-                      },
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const EditProfileScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                ValueListenableBuilder<UserProfileData>(
-                  valueListenable: userProfileNotifier,
-                  builder: (context, profile, _) {
-                    return ValueListenableBuilder<List<UserReviewEntry>>(
-                      valueListenable: userReviewsNotifier,
-                      builder: (context, reviews, _) {
-                        return ValueListenableBuilder<UserLibraryState>(
-                          valueListenable: userLibraryNotifier,
-                          builder: (context, library, _) {
-                            final int totalGamesCount =
-                                113 + library.playedGames.length;
-                            final int totalReviewsCount = 51 + reviews.length;
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24.0,
-                                ),
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      width: 112,
-                                      height: 112,
-                                      decoration: BoxDecoration(
-                                        color: profile.avatarColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: profile.avatarIcon != null
-                                          ? Icon(
-                                              profile.avatarIcon,
-                                              size: 52,
-                                              color: const Color(0xFF2C0016),
-                                            )
-                                          : null,
+                    ValueListenableBuilder<UserProfileData>(
+                      valueListenable: userProfileNotifier,
+                      builder: (context, profile, _) {
+                        return ValueListenableBuilder<List<UserReviewEntry>>(
+                          valueListenable: userReviewsNotifier,
+                          builder: (context, reviews, _) {
+                            return ValueListenableBuilder<UserLibraryState>(
+                              valueListenable: userLibraryNotifier,
+                              builder: (context, library, _) {
+                                final int totalGamesCount =
+                                    113 + library.playedGames.length;
+                                final int totalReviewsCount =
+                                    51 + reviews.length;
+                                return Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24.0,
                                     ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      profile.username,
-                                      style: TextStyle(
-                                        color: theme.primaryText,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      profile.bio,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: theme.secondaryText,
-                                        fontSize: 11.5,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 18),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
+                                    child: Column(
                                       children: [
-                                        _buildStatChip(
-                                          '$totalGamesCount ${tr('games', 'oyun')}',
+                                        Container(
+                                          width: 112,
+                                          height: 112,
+                                          decoration: BoxDecoration(
+                                            color: profile.avatarColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: profile.avatarIcon != null
+                                              ? Icon(
+                                                  profile.avatarIcon,
+                                                  size: 52,
+                                                  color:
+                                                      const Color(0xFF2C0016),
+                                                )
+                                              : null,
                                         ),
-                                        const SizedBox(width: 24),
-                                        _buildStatChip(
-                                          '$totalReviewsCount ${tr('reviews', 'inceleme')}',
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          profile.username,
+                                          style: TextStyle(
+                                            color: theme.primaryText,
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          profile.bio,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: theme.secondaryText,
+                                            fontSize: 11.5,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 18),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            _buildStatChip(
+                                              theme,
+                                              '$totalGamesCount ${tr('games', 'oyun')}',
+                                            ),
+                                            const SizedBox(width: 24),
+                                            _buildStatChip(
+                                              theme,
+                                              '$totalReviewsCount ${tr('reviews', 'inceleme')}',
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                );
+                              },
                             );
                           },
                         );
                       },
-                    );
-                  },
-                ),
-                const SizedBox(height: 36),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Text(
-                    tr('Favorite games', 'Favori oyunlar'),
-                    style: TextStyle(
-                      color: theme.secondaryText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ValueListenableBuilder<UserLibraryState>(
-                  valueListenable: userLibraryNotifier,
-                  builder: (context, library, _) {
-                    return SizedBox(
-                      height: 165,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                        itemCount: library.favoriteGames.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (context, index) {
-                          final game = library.favoriteGames[index];
-                          return _buildGamePosterCard(
-                            context: context,
-                            game: game,
-                            fontSize: _posterTitleFontSize(game.posterTitle),
-                          );
-                        },
+                    const SizedBox(height: 36),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Text(
+                        tr('Favorite games', 'Favori oyunlar'),
+                        style: TextStyle(
+                          color: theme.secondaryText,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 32),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Text(
-                    tr('Played recently', 'Son oynananlar'),
-                    style: TextStyle(
-                      color: theme.secondaryText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ValueListenableBuilder<UserLibraryState>(
-                  valueListenable: userLibraryNotifier,
-                  builder: (context, library, _) {
-                    final recentWithoutWishlist = library.playedRecentlyGames
-                        .where((game) => !library.isWishlist(game))
-                        .toList();
-                    return SizedBox(
-                      height: 165,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                        itemCount: recentWithoutWishlist.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (context, index) {
-                          final game = recentWithoutWishlist[index];
-                          return _buildGamePosterCard(
-                            context: context,
-                            game: game,
-                            fontSize: _posterTitleFontSize(game.posterTitle),
-                          );
-                        },
+                    const SizedBox(height: 12),
+                    ValueListenableBuilder<UserLibraryState>(
+                      valueListenable: userLibraryNotifier,
+                      builder: (context, library, _) {
+                        return SizedBox(
+                          height: 165,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 24.0),
+                            itemCount: library.favoriteGames.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (context, index) {
+                              final game = library.favoriteGames[index];
+                              return _buildGamePosterCard(
+                                context: context,
+                                game: game,
+                                fontSize:
+                                    _posterTitleFontSize(game.posterTitle),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Text(
+                        tr('Played recently', 'Son oynananlar'),
+                        style: TextStyle(
+                          color: theme.secondaryText,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 44),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                _buildMenuRow(tr('My Games', 'Oyunlarım'), () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const MyGamesScreen(),
                     ),
-                  );
-                }),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                _buildMenuRow(tr('Followers', 'Takipçiler'), () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const FollowersScreen(),
+                    const SizedBox(height: 12),
+                    ValueListenableBuilder<UserLibraryState>(
+                      valueListenable: userLibraryNotifier,
+                      builder: (context, library, _) {
+                        final recentWithoutWishlist = library
+                            .playedRecentlyGames
+                            .where((game) => !library.isWishlist(game))
+                            .toList();
+                        return SizedBox(
+                          height: 165,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 24.0),
+                            itemCount: recentWithoutWishlist.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (context, index) {
+                              final game = recentWithoutWishlist[index];
+                              return _buildGamePosterCard(
+                                context: context,
+                                game: game,
+                                fontSize:
+                                    _posterTitleFontSize(game.posterTitle),
+                              );
+                            },
+                          ),
+                        );
+                      },
                     ),
-                  );
-                }),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                _buildMenuRow(tr('Following', 'Takip Edilenler'), () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const FollowingScreen(),
+                    const SizedBox(height: 44),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
                     ),
-                  );
-                }),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                _buildMenuRow(tr('Reviews', 'İncelemeler'), () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ReviewsScreen(),
+                    _buildMenuRow(theme, tr('My Games', 'Oyunlarım'), () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MyGamesScreen(),
+                        ),
+                      );
+                    }),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
                     ),
-                  );
-                }),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                _buildMenuRow(tr('App Settings', 'Uygulama Ayarları'), () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AppSettingsScreen(),
+                    _buildMenuRow(theme, tr('Followers', 'Takipçiler'), () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FollowersScreen(),
+                        ),
+                      );
+                    }),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
                     ),
-                  );
-                }),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
+                    _buildMenuRow(
+                      theme,
+                      tr('Following', 'Takip Edilenler'),
+                      () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const FollowingScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
+                    ),
+                    _buildMenuRow(theme, tr('Reviews', 'İncelemeler'), () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ReviewsScreen(),
+                        ),
+                      );
+                    }),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
+                    ),
+                    _buildMenuRow(
+                      theme,
+                      tr('App Settings', 'Uygulama Ayarları'),
+                      () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AppSettingsScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
+                    ),
+                    const SizedBox(height: 48),
+                  ],
                 ),
-                const SizedBox(height: 48),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildStatChip(String label) {
-    final theme = appThemeNotifier.value;
-
+  Widget _buildStatChip(AppThemePalette theme, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
@@ -3340,9 +3410,11 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuRow(String title, VoidCallback onTap) {
-    final theme = appThemeNotifier.value;
-
+  Widget _buildMenuRow(
+    AppThemePalette theme,
+    String title,
+    VoidCallback onTap,
+  ) {
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -3362,204 +3434,216 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-// UYGULAMA AYARLARI EKRANI (Tema Seçici, Dil Seçici ve Log Out)
+// UYGULAMA AYARLARI EKRANI (Tema Seçici, Dil Seçici ve Log Out - Anlık Güncellenir)
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-    final currentLang = appLanguageNotifier.value;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-                Stack(
-                  alignment: Alignment.center,
+    return AppThemeLangBuilder(
+      builder: (context, theme, currentLang) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: theme.primaryText,
-                            size: 18,
+                    const SizedBox(height: 20),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 12.0),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: theme.primaryText,
+                                size: 18,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ),
-                          onPressed: () => Navigator.pop(context),
                         ),
-                      ),
+                        Text(
+                          tr('App Settings', 'Uygulama Ayarları'),
+                          style: TextStyle(
+                            color: theme.primaryText,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      tr('App Settings', 'Uygulama Ayarları'),
-                      style: TextStyle(
-                        color: theme.primaryText,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(height: 28),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr(
+                                'Theme & Color Palette',
+                                'Tema ve Renk Paleti',
+                              ),
+                              style: TextStyle(
+                                color: theme.secondaryText,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            ...allAppThemes.map((palette) {
+                              final bool isSelected = palette.id == theme.id;
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10.0),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    appThemeNotifier.value = palette;
+                                  },
+                                  child: AnimatedContainer(
+                                    duration:
+                                        const Duration(milliseconds: 180),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? theme.surface
+                                          : theme.surface
+                                              .withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? theme.primaryText
+                                            : theme.surface
+                                                .withValues(alpha: 0.45),
+                                        width: isSelected ? 1.5 : 0.8,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        _buildPalettePreview(palette),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Text(
+                                            palette.displayName,
+                                            style: TextStyle(
+                                              color: theme.primaryText,
+                                              fontSize: 13.5,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.bold
+                                                  : FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                        Icon(
+                                          isSelected
+                                              ? Icons.check_circle
+                                              : Icons.radio_button_unchecked,
+                                          color: isSelected
+                                              ? theme.starColor
+                                              : theme.secondaryText,
+                                          size: 20,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
+                            const SizedBox(height: 22),
+                            Text(
+                              tr('Language', 'Uygulama Dili'),
+                              style: TextStyle(
+                                color: theme.secondaryText,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildLanguageOption(
+                                    theme: theme,
+                                    label: 'English',
+                                    isSelected: currentLang == AppLanguage.en,
+                                    onTap: () {
+                                      appLanguageNotifier.value =
+                                          AppLanguage.en;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildLanguageOption(
+                                    theme: theme,
+                                    label: 'Türkçe',
+                                    isSelected: currentLang == AppLanguage.tr,
+                                    onTap: () {
+                                      appLanguageNotifier.value =
+                                          AppLanguage.tr;
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 36),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 44,
+                              child: ElevatedButton.icon(
+                                onPressed: () {
+                                  mainTabNotifier.value = 0;
+                                  Navigator.pushAndRemoveUntil(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const LoginScreen(),
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                                icon: const Icon(Icons.logout, size: 18),
+                                label: Text(
+                                  tr('Log Out', 'Çıkış Yap'),
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFB91C1C),
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  elevation: 0,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 28),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tr('Theme & Color Palette', 'Tema ve Renk Paleti'),
-                          style: TextStyle(
-                            color: theme.secondaryText,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ...allAppThemes.map((palette) {
-                          final bool isSelected = palette.id == theme.id;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10.0),
-                            child: GestureDetector(
-                              onTap: () {
-                                appThemeNotifier.value = palette;
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? theme.surface
-                                      : theme.surface.withValues(alpha: 0.22),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? theme.primaryText
-                                        : theme.surface.withValues(alpha: 0.45),
-                                    width: isSelected ? 1.3 : 0.8,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    _buildPalettePreview(palette),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Text(
-                                        palette.displayName,
-                                        style: TextStyle(
-                                          color: theme.primaryText,
-                                          fontSize: 13.5,
-                                          fontWeight: isSelected
-                                              ? FontWeight.bold
-                                              : FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                    Icon(
-                                      isSelected
-                                          ? Icons.check_circle
-                                          : Icons.radio_button_unchecked,
-                                      color: isSelected
-                                          ? theme.starColor
-                                          : theme.secondaryText,
-                                      size: 20,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                        const SizedBox(height: 22),
-                        Text(
-                          tr('Language', 'Uygulama Dili'),
-                          style: TextStyle(
-                            color: theme.secondaryText,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildLanguageOption(
-                                label: 'English',
-                                isSelected: currentLang == AppLanguage.en,
-                                onTap: () {
-                                  appLanguageNotifier.value = AppLanguage.en;
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _buildLanguageOption(
-                                label: 'Türkçe',
-                                isSelected: currentLang == AppLanguage.tr,
-                                onTap: () {
-                                  appLanguageNotifier.value = AppLanguage.tr;
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 36),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 44,
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              mainTabNotifier.value = 0;
-                              Navigator.pushAndRemoveUntil(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const LoginScreen(),
-                                ),
-                                (route) => false,
-                              );
-                            },
-                            icon: const Icon(Icons.logout, size: 18),
-                            label: Text(
-                              tr('Log Out', 'Çıkış Yap'),
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFB91C1C),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              elevation: 0,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+        );
+      },
     );
   }
 
@@ -3592,12 +3676,11 @@ class AppSettingsScreen extends StatelessWidget {
   }
 
   Widget _buildLanguageOption({
+    required AppThemePalette theme,
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    final theme = appThemeNotifier.value;
-
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -3612,7 +3695,7 @@ class AppSettingsScreen extends StatelessWidget {
             color: isSelected
                 ? theme.primaryText
                 : theme.surface.withValues(alpha: 0.45),
-            width: isSelected ? 1.3 : 0.8,
+            width: isSelected ? 1.5 : 0.8,
           ),
         ),
         alignment: Alignment.center,
@@ -3686,247 +3769,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: Column(
-              children: [
-                const SizedBox(height: 20),
-                Stack(
-                  alignment: Alignment.center,
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: theme.primaryText,
-                            size: 18,
-                          ),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      tr('Edit Profile', 'Profili Düzenle'),
-                      style: TextStyle(
-                        color: theme.primaryText,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(flex: 1),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 104,
-                      height: 104,
-                      decoration: BoxDecoration(
-                        color: _selectedColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: _selectedIcon != null
-                          ? Icon(
-                              _selectedIcon,
-                              size: 48,
-                              color: const Color(0xFF2C0016),
-                            )
-                          : null,
-                    ),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: theme.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: theme.scaffoldBg,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.camera_alt_outlined,
-                          color: theme.primaryText,
-                          size: 15,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: _avatarPresets.map((preset) {
-                    final bool isSelected = preset.color == _selectedColor &&
-                        preset.icon == _selectedIcon;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedColor = preset.color;
-                          _selectedIcon = preset.icon;
-                        });
-                      },
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        margin: const EdgeInsets.symmetric(horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: preset.color,
-                          shape: BoxShape.circle,
-                          border: isSelected
-                              ? Border.all(
-                                  color: theme.starColor,
-                                  width: 2.2,
-                                )
-                              : null,
-                        ),
-                        child: preset.icon != null
-                            ? Icon(
-                                preset.icon,
-                                size: 17,
-                                color: const Color(0xFF2C0016),
-                              )
-                            : null,
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const Spacer(flex: 1),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tr('Username', 'Kullanıcı Adı'),
-                        style: TextStyle(
-                          color: theme.secondaryText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: theme.surface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: TextField(
-                          controller: _usernameController,
-                          style: TextStyle(
-                            color: theme.primaryText,
-                            fontSize: 14,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: tr('Username', 'Kullanıcı Adı'),
-                            hintStyle: TextStyle(
-                              color: theme.secondaryText,
-                              fontSize: 13,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        tr('Bio', 'Biyografi'),
-                        style: TextStyle(
-                          color: theme.secondaryText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: theme.surface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: TextField(
-                          controller: _bioController,
-                          maxLines: 3,
-                          style: TextStyle(
-                            color: theme.primaryText,
-                            fontSize: 13,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: tr(
-                              'Write a short bio...',
-                              'Kısa bir biyografi yaz...',
-                            ),
-                            hintStyle: TextStyle(
-                              color: theme.secondaryText,
-                              fontSize: 13,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(flex: 1),
-                _buildSubmitButton(tr('Save', 'Kaydet'), _saveProfile),
-                const Spacer(flex: 2),
-              ],
-            ),
-          ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
-    );
-  }
-}
-
-// 9. EKRAN: MY GAMES (412x917 - Wishlist oyunları Played kısmında yer almaz)
-class MyGamesScreen extends StatelessWidget {
-  const MyGamesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: ValueListenableBuilder<UserLibraryState>(
-              valueListenable: userLibraryNotifier,
-              builder: (context, library, _) {
-                final playedWithoutWishlist = library.playedGames
-                    .where((game) => !library.isWishlist(game))
-                    .toList();
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     Stack(
                       alignment: Alignment.center,
                       children: [
@@ -3945,7 +3799,7 @@ class MyGamesScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          tr('My Games', 'Oyunlarım'),
+                          tr('Edit Profile', 'Profili Düzenle'),
                           style: TextStyle(
                             color: theme.primaryText,
                             fontSize: 22,
@@ -3955,42 +3809,277 @@ class MyGamesScreen extends StatelessWidget {
                       ],
                     ),
                     const Spacer(flex: 1),
-                    _buildGameCategorySection(
-                      context: context,
-                      title: tr('Played', 'Oynananlar'),
-                      games: playedWithoutWishlist,
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 104,
+                          height: 104,
+                          decoration: BoxDecoration(
+                            color: _selectedColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: _selectedIcon != null
+                              ? Icon(
+                                  _selectedIcon,
+                                  size: 48,
+                                  color: const Color(0xFF2C0016),
+                                )
+                              : null,
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: theme.surface,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: theme.scaffoldBg,
+                                width: 2,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.camera_alt_outlined,
+                              color: theme.primaryText,
+                              size: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: _avatarPresets.map((preset) {
+                        final bool isSelected = preset.color == _selectedColor &&
+                            preset.icon == _selectedIcon;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedColor = preset.color;
+                              _selectedIcon = preset.icon;
+                            });
+                          },
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            margin: const EdgeInsets.symmetric(horizontal: 6),
+                            decoration: BoxDecoration(
+                              color: preset.color,
+                              shape: BoxShape.circle,
+                              border: isSelected
+                                  ? Border.all(
+                                      color: theme.starColor,
+                                      width: 2.2,
+                                    )
+                                  : null,
+                            ),
+                            child: preset.icon != null
+                                ? Icon(
+                                    preset.icon,
+                                    size: 17,
+                                    color: const Color(0xFF2C0016),
+                                  )
+                                : null,
+                          ),
+                        );
+                      }).toList(),
                     ),
                     const Spacer(flex: 1),
-                    _buildGameCategorySection(
-                      context: context,
-                      title: tr('Wishlist', 'İstek Listesi'),
-                      games: library.wishlistGames,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tr('Username', 'Kullanıcı Adı'),
+                            style: TextStyle(
+                              color: theme.secondaryText,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: theme.surface,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: TextField(
+                              controller: _usernameController,
+                              style: TextStyle(
+                                color: theme.primaryText,
+                                fontSize: 14,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: tr('Username', 'Kullanıcı Adı'),
+                                hintStyle: TextStyle(
+                                  color: theme.secondaryText,
+                                  fontSize: 13,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            tr('Bio', 'Biyografi'),
+                            style: TextStyle(
+                              color: theme.secondaryText,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: theme.surface,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: TextField(
+                              controller: _bioController,
+                              maxLines: 3,
+                              style: TextStyle(
+                                color: theme.primaryText,
+                                fontSize: 13,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: tr(
+                                  'Write a short bio...',
+                                  'Kısa bir biyografi yaz...',
+                                ),
+                                hintStyle: TextStyle(
+                                  color: theme.secondaryText,
+                                  fontSize: 13,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const Spacer(flex: 1),
-                    _buildGameCategorySection(
-                      context: context,
-                      title: tr('Likes', 'Beğenilenler'),
-                      games: library.likedGames,
-                    ),
-                    const Spacer(flex: 1),
+                    _buildSubmitButton(tr('Save', 'Kaydet'), _saveProfile),
+                    const Spacer(flex: 2),
                   ],
-                );
-              },
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+        );
+      },
+    );
+  }
+}
+
+// 9. EKRAN: MY GAMES (412x917 - Wishlist oyunları Played kısmında yer almaz)
+class MyGamesScreen extends StatelessWidget {
+  const MyGamesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: ValueListenableBuilder<UserLibraryState>(
+                  valueListenable: userLibraryNotifier,
+                  builder: (context, library, _) {
+                    final playedWithoutWishlist = library.playedGames
+                        .where((game) => !library.isWishlist(game))
+                        .toList();
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 16),
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 12.0),
+                                child: IconButton(
+                                  icon: Icon(
+                                    Icons.arrow_back_ios_new,
+                                    color: theme.primaryText,
+                                    size: 18,
+                                  ),
+                                  onPressed: () => Navigator.pop(context),
+                                ),
+                              ),
+                            ),
+                            Text(
+                              tr('My Games', 'Oyunlarım'),
+                              style: TextStyle(
+                                color: theme.primaryText,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(flex: 1),
+                        _buildGameCategorySection(
+                          context: context,
+                          theme: theme,
+                          title: tr('Played', 'Oynananlar'),
+                          games: playedWithoutWishlist,
+                        ),
+                        const Spacer(flex: 1),
+                        _buildGameCategorySection(
+                          context: context,
+                          theme: theme,
+                          title: tr('Wishlist', 'İstek Listesi'),
+                          games: library.wishlistGames,
+                        ),
+                        const Spacer(flex: 1),
+                        _buildGameCategorySection(
+                          context: context,
+                          theme: theme,
+                          title: tr('Likes', 'Beğenilenler'),
+                          games: library.likedGames,
+                        ),
+                        const Spacer(flex: 1),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+        );
+      },
     );
   }
 
   Widget _buildGameCategorySection({
     required BuildContext context,
+    required AppThemePalette theme,
     required String title,
     required List<GameInfo> games,
   }) {
-    final theme = appThemeNotifier.value;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -4037,7 +4126,6 @@ class FollowersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
     final followers = [
       'username1',
       'username2',
@@ -4046,95 +4134,99 @@ class FollowersScreen extends StatelessWidget {
       'username5',
     ];
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: Column(
-              children: [
-                const SizedBox(height: 24),
-                Stack(
-                  alignment: Alignment.center,
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: theme.primaryText,
-                            size: 18,
+                    const SizedBox(height: 24),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 12.0),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: theme.primaryText,
+                                size: 18,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ),
-                          onPressed: () => Navigator.pop(context),
                         ),
+                        Text(
+                          tr('Followers', 'Takipçiler'),
+                          style: TextStyle(
+                            color: theme.primaryText,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
+                    ),
+                    ...followers.map(
+                      (user) => Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 32.0,
+                              vertical: 14.0,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    color: theme.secondaryText
+                                        .withValues(alpha: 0.45),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 22),
+                                Text(
+                                  user,
+                                  style: TextStyle(
+                                    color: theme.primaryText,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Divider(
+                            color: theme.secondaryText,
+                            thickness: 0.5,
+                            height: 1,
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      tr('Followers', 'Takipçiler'),
-                      style: TextStyle(
-                        color: theme.primaryText,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    const Spacer(),
                   ],
                 ),
-                const SizedBox(height: 24),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                ...followers.map(
-                  (user) => Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32.0,
-                          vertical: 14.0,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 46,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color:
-                                    theme.secondaryText.withValues(alpha: 0.45),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 22),
-                            Text(
-                              user,
-                              style: TextStyle(
-                                color: theme.primaryText,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Divider(
-                        color: theme.secondaryText,
-                        thickness: 0.5,
-                        height: 1,
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+        );
+      },
     );
   }
 }
@@ -4145,7 +4237,6 @@ class FollowingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
     final following = [
       'username1',
       'username2',
@@ -4154,95 +4245,99 @@ class FollowingScreen extends StatelessWidget {
       'username5',
     ];
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: Column(
-              children: [
-                const SizedBox(height: 24),
-                Stack(
-                  alignment: Alignment.center,
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: theme.primaryText,
-                            size: 18,
+                    const SizedBox(height: 24),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 12.0),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: theme.primaryText,
+                                size: 18,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ),
-                          onPressed: () => Navigator.pop(context),
                         ),
+                        Text(
+                          tr('Following', 'Takip Edilenler'),
+                          style: TextStyle(
+                            color: theme.primaryText,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Divider(
+                      color: theme.secondaryText,
+                      thickness: 0.5,
+                      height: 1,
+                    ),
+                    ...following.map(
+                      (user) => Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 32.0,
+                              vertical: 14.0,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    color: theme.secondaryText
+                                        .withValues(alpha: 0.45),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 22),
+                                Text(
+                                  user,
+                                  style: TextStyle(
+                                    color: theme.primaryText,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Divider(
+                            color: theme.secondaryText,
+                            thickness: 0.5,
+                            height: 1,
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      tr('Following', 'Takip Edilenler'),
-                      style: TextStyle(
-                        color: theme.primaryText,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    const Spacer(),
                   ],
                 ),
-                const SizedBox(height: 24),
-                Divider(
-                  color: theme.secondaryText,
-                  thickness: 0.5,
-                  height: 1,
-                ),
-                ...following.map(
-                  (user) => Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32.0,
-                          vertical: 14.0,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 46,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color:
-                                    theme.secondaryText.withValues(alpha: 0.45),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 22),
-                            Text(
-                              user,
-                              style: TextStyle(
-                                color: theme.primaryText,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Divider(
-                        color: theme.secondaryText,
-                        thickness: 0.5,
-                        height: 1,
-                      ),
-                    ],
-                  ),
-                ),
-                const Spacer(),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+        );
+      },
     );
   }
 }
@@ -4253,87 +4348,95 @@ class ReviewsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBg,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 412),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 24),
-                Stack(
-                  alignment: Alignment.center,
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return Scaffold(
+          backgroundColor: theme.scaffoldBg,
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 412),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: theme.primaryText,
-                            size: 18,
+                    const SizedBox(height: 24),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 12.0),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: theme.primaryText,
+                                size: 18,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ),
-                          onPressed: () => Navigator.pop(context),
                         ),
-                      ),
+                        Text(
+                          tr('Reviews', 'İncelemeler'),
+                          style: TextStyle(
+                            color: theme.primaryText,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      tr('Reviews', 'İncelemeler'),
-                      style: TextStyle(
-                        color: theme.primaryText,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(height: 24),
+                    Expanded(
+                      child: ValueListenableBuilder<List<UserReviewEntry>>(
+                        valueListenable: userReviewsNotifier,
+                        builder: (context, reviews, _) {
+                          return ListView.separated(
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(
+                              24.0,
+                              4.0,
+                              24.0,
+                              24.0,
+                            ),
+                            itemCount: reviews.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 24),
+                            itemBuilder: (context, index) {
+                              final entry = reviews[index];
+                              return _buildUserReviewCard(
+                                context: context,
+                                theme: theme,
+                                entry: entry,
+                                posterFontSize: _posterTitleFontSize(
+                                  entry.game.posterTitle,
+                                  isSmall: true,
+                                ),
+                              );
+                            },
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                Expanded(
-                  child: ValueListenableBuilder<List<UserReviewEntry>>(
-                    valueListenable: userReviewsNotifier,
-                    builder: (context, reviews, _) {
-                      return ListView.separated(
-                        physics: const BouncingScrollPhysics(),
-                        padding:
-                            const EdgeInsets.fromLTRB(24.0, 4.0, 24.0, 24.0),
-                        itemCount: reviews.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 24),
-                        itemBuilder: (context, index) {
-                          final entry = reviews[index];
-                          return _buildUserReviewCard(
-                            context: context,
-                            entry: entry,
-                            posterFontSize: _posterTitleFontSize(
-                              entry.game.posterTitle,
-                              isSmall: true,
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+          bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
+        );
+      },
     );
   }
 
   Widget _buildUserReviewCard({
     required BuildContext context,
+    required AppThemePalette theme,
     required UserReviewEntry entry,
     required double posterFontSize,
   }) {
-    final theme = appThemeNotifier.value;
     final game = entry.game;
 
     return Column(
@@ -4509,44 +4612,47 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = appThemeNotifier.value;
     final pages = [
       const FeedHomeScreen(),
       const SearchScreen(),
       const ProfileScreen(),
     ];
 
-    return ValueListenableBuilder<int>(
-      valueListenable: mainTabNotifier,
-      builder: (context, selectedIndex, _) {
-        return Scaffold(
-          backgroundColor: theme.scaffoldBg,
-          resizeToAvoidBottomInset: false,
-          body: pages[selectedIndex],
-          bottomNavigationBar: BottomNavigationBar(
-            backgroundColor: theme.scaffoldBg,
-            selectedItemColor: theme.primaryText,
-            unselectedItemColor: theme.secondaryText,
-            showSelectedLabels: false,
-            showUnselectedLabels: false,
-            elevation: 0,
-            currentIndex: selectedIndex,
-            onTap: (index) => mainTabNotifier.value = index,
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined, size: 28),
-                label: '',
+    return AppThemeLangBuilder(
+      builder: (context, theme, _) {
+        return ValueListenableBuilder<int>(
+          valueListenable: mainTabNotifier,
+          builder: (context, selectedIndex, _) {
+            return Scaffold(
+              backgroundColor: theme.scaffoldBg,
+              resizeToAvoidBottomInset: false,
+              body: pages[selectedIndex],
+              bottomNavigationBar: BottomNavigationBar(
+                backgroundColor: theme.scaffoldBg,
+                selectedItemColor: theme.primaryText,
+                unselectedItemColor: theme.secondaryText,
+                showSelectedLabels: false,
+                showUnselectedLabels: false,
+                elevation: 0,
+                currentIndex: selectedIndex,
+                onTap: (index) => mainTabNotifier.value = index,
+                items: const [
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.home_outlined, size: 28),
+                    label: '',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.search, size: 28),
+                    label: '',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.person_outline, size: 28),
+                    label: '',
+                  ),
+                ],
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.search, size: 28),
-                label: '',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline, size: 28),
-                label: '',
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
