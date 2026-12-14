@@ -526,7 +526,7 @@ class SearchScreen extends StatelessWidget {
   }
 }
 
-// 6. EKRAN: GAME DETAIL (412x1436 - Vertical Scrolling)
+// 6. EKRAN: GAME DETAIL (412x917 - Sabit üst kısım + Kendi içinde kayan yorumlar container'ı)
 class GameDetailScreen extends StatelessWidget {
   const GameDetailScreen({super.key});
 
@@ -537,119 +537,116 @@ class GameDetailScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 412),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      height: 240,
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color(0xFF2B5876),
-                            Color(0xFF4E4376),
-                            Color(0xFF2C0016),
-                          ],
-                        ),
-                      ),
-                      child: SafeArea(
-                        child: Align(
-                          alignment: Alignment.topLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 8.0, top: 4.0),
-                            child: IconButton(
-                              icon: const Icon(
-                                Icons.arrow_back_ios_new,
-                                color: Color(0xFFE4CBBF),
-                                size: 20,
-                              ),
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 24,
-                      right: 24,
-                      bottom: -28,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Fortnite',
-                                style: TextStyle(
-                                  color: Color(0xFFE4CBBF),
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                '2017 · Epic Games',
-                                style: TextStyle(
-                                  color: Color(0xFF938282),
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            width: 88,
-                            height: 126,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0xFF3A7BD5), Color(0xFF00D2FF)],
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.55),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-                                color: Colors.black.withOpacity(0.5),
-                                child: const Text(
-                                  'FORTNITE',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Color(0xFFFFD54F),
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    height: 200,
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xFF2B5876),
+                          Color(0xFF4E4376),
+                          Color(0xFF2C0016),
                         ],
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 56),
-                Padding(
+                    child: SafeArea(
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8.0, top: 4.0),
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              color: Color(0xFFE4CBBF),
+                              size: 20,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    bottom: -24,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Fortnite',
+                              style: TextStyle(
+                                color: Color(0xFFE4CBBF),
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              '2017 · Epic Games',
+                              style: TextStyle(
+                                color: Color(0xFF938282),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          width: 82,
+                          height: 118,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFF3A7BD5), Color(0xFF00D2FF)],
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.55),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              color: Colors.black.withOpacity(0.5),
+                              child: const Text(
+                                'FORTNITE',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Color(0xFFFFD54F),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 36),
+              Expanded(
+                child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -662,16 +659,16 @@ class GameDetailScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
                       const Text(
                         'Fortnite is the completely free multiplayer game where you and your friends collaborate to create your dream Fortnite world or battle to be the last one standing. Play both Battle Royale and Fortnite Creative for FREE. Download now and jump into the action.',
                         style: TextStyle(
                           color: Color(0xFF938282),
                           fontSize: 12,
-                          height: 1.5,
+                          height: 1.45,
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 16),
                       Center(
                         child: SizedBox(
                           height: 36,
@@ -702,7 +699,7 @@ class GameDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 20),
                       const Text(
                         'User Reviews',
                         style: TextStyle(
@@ -711,49 +708,75 @@ class GameDetailScreen extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      _buildReviewItem(
-                        username: 'user1',
-                        rating: 5,
-                        comment:
-                            'I love this game so much! Best multiplayer game to play with friends.',
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF4F4E80).withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFF4F4E80).withOpacity(0.45),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: ListView(
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                14,
+                                14,
+                                14,
+                                2,
+                              ),
+                              children: [
+                                _buildReviewItem(
+                                  username: 'user1',
+                                  rating: 5,
+                                  comment:
+                                      'I love this game so much! Best multiplayer game to play with friends.',
+                                ),
+                                _buildReviewItem(
+                                  username: 'user2',
+                                  rating: 4,
+                                  comment:
+                                      'Good game! I would play this game for hours with my squad.',
+                                ),
+                                _buildReviewItem(
+                                  username: 'user3',
+                                  rating: 5,
+                                  comment:
+                                      'Really fun game with friends. New updates keep it fresh and exciting!',
+                                ),
+                                _buildReviewItem(
+                                  username: 'user4',
+                                  rating: 4,
+                                  comment:
+                                      'Great graphics and fast paced action. Definitely worth playing.',
+                                ),
+                                _buildReviewItem(
+                                  username: 'user5',
+                                  rating: 5,
+                                  comment:
+                                      'Zero Build mode brought me back to the game, having a blast every night.',
+                                ),
+                                _buildReviewItem(
+                                  username: 'user6',
+                                  rating: 4,
+                                  comment:
+                                      'Classic battle royale experience, always fun with a full party.',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                      _buildReviewItem(
-                        username: 'user2',
-                        rating: 4,
-                        comment:
-                            'Good game! I would play this game for hours with my squad.',
-                      ),
-                      _buildReviewItem(
-                        username: 'user3',
-                        rating: 5,
-                        comment:
-                            'Really fun game with friends. New updates keep it fresh and exciting!',
-                      ),
-                      _buildReviewItem(
-                        username: 'user4',
-                        rating: 4,
-                        comment:
-                            'Great graphics and fast paced action. Definitely worth playing.',
-                      ),
-                      _buildReviewItem(
-                        username: 'user5',
-                        rating: 5,
-                        comment:
-                            'Zero Build mode brought me back to the game, having a blast every night.',
-                      ),
-                      _buildReviewItem(
-                        username: 'user6',
-                        rating: 4,
-                        comment:
-                            'Classic battle royale experience, always fun with a full party.',
-                      ),
-                      const SizedBox(height: 32),
                     ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -767,49 +790,57 @@ class GameDetailScreen extends StatelessWidget {
     required String comment,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22.0),
+      padding: const EdgeInsets.only(bottom: 14.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 34,
+            height: 34,
             decoration: const BoxDecoration(
               color: Color(0xFFD9D9D9),
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  username,
-                  style: const TextStyle(
-                    color: Color(0xFFE4CBBF),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 3),
                 Row(
-                  children: List.generate(
-                    5,
-                    (index) => Icon(
-                      index < rating ? Icons.star : Icons.star_border,
-                      color: const Color(0xFFE4CBBF),
-                      size: 14,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        username,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFE4CBBF),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(
+                        5,
+                        (index) => Icon(
+                          index < rating ? Icons.star : Icons.star_border,
+                          color: const Color(0xFFE4CBBF),
+                          size: 13,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   comment,
                   style: const TextStyle(
                     color: Color(0xFF938282),
                     fontSize: 11.5,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
               ],
