@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+final ValueNotifier<int> mainTabNotifier = ValueNotifier<int>(0);
+
 void main() {
   runApp(const PlayedApp());
 }
@@ -174,11 +176,13 @@ class LoginScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 36),
                   _buildSubmitButton('Submit', () {
-                    Navigator.pushReplacement(
+                    Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: '/main'),
                         builder: (context) => const MainNavigationScreen(),
                       ),
+                      (route) => false,
                     );
                   }),
                   const Spacer(flex: 3),
@@ -287,11 +291,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 30),
                   _buildSubmitButton('Submit', () {
-                    Navigator.pushReplacement(
+                    Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: '/main'),
                         builder: (context) => const MainNavigationScreen(),
                       ),
+                      (route) => false,
                     );
                   }),
                   const Spacer(flex: 3),
@@ -751,32 +757,7 @@ class GameDetailScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: 0,
-        onTap: (index) {
-          Navigator.pop(context);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 0),
     );
   }
 
@@ -1090,32 +1071,7 @@ class _LogScreenState extends State<LogScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: 0,
-        onTap: (index) {
-          Navigator.pop(context);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 0),
     );
   }
 
@@ -1437,32 +1393,7 @@ class MyGamesScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: 2,
-        onTap: (index) {
-          Navigator.pop(context);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
     );
   }
 
@@ -1616,32 +1547,7 @@ class FollowersScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: 2,
-        onTap: (index) {
-          Navigator.pop(context);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
     );
   }
 }
@@ -1747,32 +1653,7 @@ class FollowingScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: 2,
-        onTap: (index) {
-          Navigator.pop(context);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
     );
   }
 }
@@ -1930,32 +1811,7 @@ class ReviewsScreen extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: 2,
-        onTap: (index) {
-          Navigator.pop(context);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _buildSubScreenBottomNav(context, 2),
     );
   }
 }
@@ -1969,7 +1825,11 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    mainTabNotifier.value = 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1979,35 +1839,73 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       const ProfileScreen(),
     ];
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: pages[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color(0xFF2C0016),
-        selectedItemColor: const Color(0xFFE4CBBF),
-        unselectedItemColor: const Color(0xFF938282),
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        elevation: 0,
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, size: 28),
-            label: '',
+    return ValueListenableBuilder<int>(
+      valueListenable: mainTabNotifier,
+      builder: (context, selectedIndex, _) {
+        return Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: pages[selectedIndex],
+          bottomNavigationBar: BottomNavigationBar(
+            backgroundColor: const Color(0xFF2C0016),
+            selectedItemColor: const Color(0xFFE4CBBF),
+            unselectedItemColor: const Color(0xFF938282),
+            showSelectedLabels: false,
+            showUnselectedLabels: false,
+            elevation: 0,
+            currentIndex: selectedIndex,
+            onTap: (index) => mainTabNotifier.value = index,
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined, size: 28),
+                label: '',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.search, size: 28),
+                label: '',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline, size: 28),
+                label: '',
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.search, size: 28),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline, size: 28),
-            label: '',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
+}
+
+Widget _buildSubScreenBottomNav(BuildContext context, int currentIndex) {
+  return BottomNavigationBar(
+    backgroundColor: const Color(0xFF2C0016),
+    selectedItemColor: const Color(0xFFE4CBBF),
+    unselectedItemColor: const Color(0xFF938282),
+    showSelectedLabels: false,
+    showUnselectedLabels: false,
+    elevation: 0,
+    currentIndex: currentIndex,
+    onTap: (index) {
+      mainTabNotifier.value = index;
+      Navigator.popUntil(
+        context,
+        (route) => route.settings.name == '/main' || route.isFirst,
+      );
+    },
+    items: const [
+      BottomNavigationBarItem(
+        icon: Icon(Icons.home_outlined, size: 28),
+        label: '',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.search, size: 28),
+        label: '',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.person_outline, size: 28),
+        label: '',
+      ),
+    ],
+  );
 }
 
 // ORTAK KUTU VE BUTON TASARIMLARI
