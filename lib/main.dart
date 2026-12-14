@@ -157,11 +157,46 @@ class UserProfileData {
 final ValueNotifier<UserProfileData> userProfileNotifier =
     ValueNotifier<UserProfileData>(
   const UserProfileData(
-    username: 'username',
+    username: 'demo',
     bio: 'Add a short bio about your gaming journey...',
     avatarColor: Color(0xFFD9D9D9),
   ),
 );
+
+class AuthAccount {
+  String username;
+  final String email;
+  String password;
+  UserProfileData profile;
+
+  AuthAccount({
+    required this.username,
+    required this.email,
+    required this.password,
+    required this.profile,
+  });
+}
+
+final List<AuthAccount> registeredAccounts = [
+  AuthAccount(
+    username: 'demo',
+    email: 'demo@played.app',
+    password: '123456',
+    profile: const UserProfileData(
+      username: 'demo',
+      bio: 'Add a short bio about your gaming journey...',
+      avatarColor: Color(0xFFD9D9D9),
+    ),
+  ),
+];
+
+final ValueNotifier<AuthAccount?> currentUserNotifier =
+    ValueNotifier<AuthAccount?>(null);
+
+void activateUserSession(AuthAccount account) {
+  currentUserNotifier.value = account;
+  userProfileNotifier.value = account.profile;
+}
 
 class GameReview {
   final String username;
@@ -1356,9 +1391,208 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 }
 
-// 2. EKRAN: LOGIN (450x917 - No scrolling)
-class LoginScreen extends StatelessWidget {
+// 2. EKRAN: LOGIN (450x917 - Tam doğrulamalı giriş ekranı)
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController _identifierController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _identifierController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _handleLogin() {
+    final identifier = _identifierController.text.trim().toLowerCase();
+    final password = _passwordController.text;
+
+    if (identifier.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorMessage = tr(
+          'Please enter your username/email and password.',
+          'Lütfen kullanıcı adı/e-posta ve şifrenizi girin.',
+        );
+      });
+      return;
+    }
+
+    AuthAccount? matchedAccount;
+    for (final account in registeredAccounts) {
+      final matchesIdentifier = account.username.toLowerCase() == identifier ||
+          account.email.toLowerCase() == identifier;
+      if (matchesIdentifier && account.password == password) {
+        matchedAccount = account;
+        break;
+      }
+    }
+
+    if (matchedAccount == null) {
+      setState(() {
+        _errorMessage = tr(
+          'Invalid username/email or password.',
+          'Kullanıcı adı/e-posta veya şifre hatalı.',
+        );
+      });
+      return;
+    }
+
+    setState(() => _errorMessage = null);
+    activateUserSession(matchedAccount);
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/main'),
+        builder: (context) => const MainNavigationScreen(),
+      ),
+      (route) => false,
+    );
+  }
+
+  void _fillDemoCredentials() {
+    setState(() {
+      _identifierController.text = 'demo';
+      _passwordController.text = '123456';
+      _errorMessage = null;
+    });
+  }
+
+  void _showForgotPasswordDialog(AppThemePalette theme) {
+    final emailCtrl = TextEditingController();
+    final newPassCtrl = TextEditingController();
+    String? dialogError;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: theme.scaffoldBg,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: theme.surface.withValues(alpha: 0.7),
+                  width: 1,
+                ),
+              ),
+              title: Text(
+                tr('Reset Password', 'Şifre Sıfırla'),
+                style: TextStyle(
+                  color: theme.primaryText,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildInputBox(
+                    tr('Registered Email', 'Kayıtlı E-posta'),
+                    controller: emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildInputBox(
+                    tr('New Password (min 6 chars)', 'Yeni Şifre (en az 6)'),
+                    controller: newPassCtrl,
+                    isPassword: true,
+                    obscureText: true,
+                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      dialogError!,
+                      style: const TextStyle(
+                        color: Color(0xFFFF6B6B),
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(
+                    tr('Cancel', 'İptal'),
+                    style: TextStyle(color: theme.secondaryText, fontSize: 12.5),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    final email = emailCtrl.text.trim().toLowerCase();
+                    final newPass = newPassCtrl.text;
+                    AuthAccount? target;
+                    for (final acc in registeredAccounts) {
+                      if (acc.email.toLowerCase() == email) {
+                        target = acc;
+                        break;
+                      }
+                    }
+                    if (target == null) {
+                      setDialogState(() {
+                        dialogError = tr(
+                          'No account found with this email.',
+                          'Bu e-posta ile kayıtlı hesap bulunamadı.',
+                        );
+                      });
+                      return;
+                    }
+                    if (newPass.length < 6) {
+                      setDialogState(() {
+                        dialogError = tr(
+                          'Password must be at least 6 characters.',
+                          'Şifre en az 6 karakter olmalıdır.',
+                        );
+                      });
+                      return;
+                    }
+                    target.password = newPass;
+                    Navigator.pop(dialogContext);
+                    ScaffoldMessenger.of(this.context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: theme.surface,
+                        content: Text(
+                          tr(
+                            'Password updated! You can log in now.',
+                            'Şifre güncellendi! Şimdi giriş yapabilirsiniz.',
+                          ),
+                          style: TextStyle(color: theme.primaryText),
+                        ),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.surface,
+                    foregroundColor: theme.primaryText,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: Text(
+                    tr('Update', 'Güncelle'),
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1394,10 +1628,102 @@ class LoginScreen extends StatelessWidget {
                       const Spacer(flex: 2),
                       _buildInputBox(
                         tr('Username / Email', 'Kullanıcı Adı / E-posta'),
+                        controller: _identifierController,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (_) {
+                          if (_errorMessage != null) {
+                            setState(() => _errorMessage = null);
+                          }
+                        },
                       ),
-                      const SizedBox(height: 18),
-                      _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
+                      _buildInputBox(
+                        tr('Password', 'Şifre'),
+                        controller: _passwordController,
+                        isPassword: true,
+                        obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _handleLogin(),
+                        onChanged: (_) {
+                          if (_errorMessage != null) {
+                            setState(() => _errorMessage = null);
+                          }
+                        },
+                        onToggleVisibility: () {
+                          setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          GestureDetector(
+                            onTap: _fillDemoCredentials,
+                            child: Text(
+                              'Demo: demo / 123456',
+                              style: TextStyle(
+                                color: theme.secondaryText,
+                                fontSize: 11,
+                                decoration: TextDecoration.underline,
+                                decorationColor: theme.secondaryText,
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => _showForgotPasswordDialog(theme),
+                            child: Text(
+                              tr('Forgot password?', 'Şifremi unuttum?'),
+                              style: TextStyle(
+                                color: theme.primaryText,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_errorMessage != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFB91C1C)
+                                .withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFFEF4444)
+                                  .withValues(alpha: 0.65),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                color: Color(0xFFF87171),
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _errorMessage!,
+                                  style: TextStyle(
+                                    color: theme.primaryText,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
                       GestureDetector(
                         onTap: () {
                           Navigator.push(
@@ -1429,17 +1755,11 @@ class LoginScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 36),
-                      _buildSubmitButton(tr('Submit', 'Giriş Yap'), () {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            settings: const RouteSettings(name: '/main'),
-                            builder: (context) => const MainNavigationScreen(),
-                          ),
-                          (route) => false,
-                        );
-                      }),
+                      const SizedBox(height: 28),
+                      _buildSubmitButton(
+                        tr('Submit', 'Giriş Yap'),
+                        _handleLogin,
+                      ),
                       const Spacer(flex: 3),
                     ],
                   ),
@@ -1453,7 +1773,7 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-// 3. EKRAN: SIGN UP (412x917 - No scrolling)
+// 3. EKRAN: SIGN UP (412x917 - Form doğrulamalı kayıt ekranı)
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
@@ -1462,7 +1782,133 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
+
   bool _agreed = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void _handleSignUp() {
+    final username = _usernameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (username.length < 3) {
+      setState(() {
+        _errorMessage = tr(
+          'Username must be at least 3 characters.',
+          'Kullanıcı adı en az 3 karakter olmalıdır.',
+        );
+      });
+      return;
+    }
+
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!emailRegex.hasMatch(email)) {
+      setState(() {
+        _errorMessage = tr(
+          'Please enter a valid email address.',
+          'Lütfen geçerli bir e-posta adresi girin.',
+        );
+      });
+      return;
+    }
+
+    if (password.length < 6) {
+      setState(() {
+        _errorMessage = tr(
+          'Password must be at least 6 characters.',
+          'Şifre en az 6 karakter olmalıdır.',
+        );
+      });
+      return;
+    }
+
+    if (password != confirmPassword) {
+      setState(() {
+        _errorMessage = tr(
+          'Passwords do not match.',
+          'Şifreler birbiriyle eşleşmiyor.',
+        );
+      });
+      return;
+    }
+
+    if (!_agreed) {
+      setState(() {
+        _errorMessage = tr(
+          'You must agree to the Terms of Services and Privacy Policy.',
+          'Kullanım Koşulları ve Gizlilik Politikasını kabul etmelisiniz.',
+        );
+      });
+      return;
+    }
+
+    final usernameTaken = registeredAccounts.any(
+      (acc) => acc.username.toLowerCase() == username.toLowerCase(),
+    );
+    if (usernameTaken) {
+      setState(() {
+        _errorMessage = tr(
+          'This username is already taken.',
+          'Bu kullanıcı adı zaten alınmış.',
+        );
+      });
+      return;
+    }
+
+    final emailTaken = registeredAccounts.any(
+      (acc) => acc.email.toLowerCase() == email.toLowerCase(),
+    );
+    if (emailTaken) {
+      setState(() {
+        _errorMessage = tr(
+          'An account with this email already exists.',
+          'Bu e-posta adresiyle zaten bir hesap mevcut.',
+        );
+      });
+      return;
+    }
+
+    final newAccount = AuthAccount(
+      username: username,
+      email: email,
+      password: password,
+      profile: UserProfileData(
+        username: username,
+        bio: 'Add a short bio about your gaming journey...',
+        avatarColor: const Color(0xFFD9D9D9),
+      ),
+    );
+
+    registeredAccounts.add(newAccount);
+    setState(() => _errorMessage = null);
+    activateUserSession(newAccount);
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/main'),
+        builder: (context) => const MainNavigationScreen(),
+      ),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1475,107 +1921,247 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 412),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 42.0),
-                  child: Column(
-                    children: [
-                      const Spacer(flex: 2),
-                      Text(
-                        'played',
-                        style: TextStyle(
-                          color: theme.primaryText,
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12.0, top: 8.0),
+                        child: IconButton(
+                          icon: Icon(
+                            Icons.arrow_back_ios_new,
+                            color: theme.primaryText,
+                            size: 18,
+                          ),
+                          onPressed: () => Navigator.pop(context),
                         ),
                       ),
-                      const Spacer(flex: 2),
-                      _buildInputBox(tr('Username', 'Kullanıcı Adı')),
-                      const SizedBox(height: 15),
-                      _buildInputBox(tr('Email', 'E-posta')),
-                      const SizedBox(height: 15),
-                      _buildInputBox(tr('Password', 'Şifre'), isPassword: true),
-                      const SizedBox(height: 15),
-                      _buildInputBox(
-                        tr('Confirm Password', 'Şifreyi Onayla'),
-                        isPassword: true,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: Checkbox(
-                              value: _agreed,
-                              activeColor: theme.surface,
-                              checkColor: theme.primaryText,
-                              side: BorderSide(
-                                color: theme.secondaryText,
-                                width: 1.5,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              onChanged: (val) =>
-                                  setState(() => _agreed = val ?? false),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                text: tr(
-                                  'I agree to the ',
-                                  'Şunları kabul ediyorum: ',
-                                ),
-                                style: TextStyle(
-                                  color: theme.secondaryText,
-                                  fontSize: 10.5,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: tr(
-                                      'Terms of Services',
-                                      'Kullanım Koşulları',
-                                    ),
-                                    style: TextStyle(
-                                      color: theme.primaryText,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  TextSpan(text: tr(' and ', ' ve ')),
-                                  TextSpan(
-                                    text: tr(
-                                      'Privacy Policy',
-                                      'Gizlilik Politikası',
-                                    ),
-                                    style: TextStyle(
-                                      color: theme.primaryText,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 42.0),
+                        child: Column(
+                          children: [
+                            const Spacer(flex: 1),
+                            Text(
+                              'played',
+                              style: TextStyle(
+                                color: theme.primaryText,
+                                fontSize: 36,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
                               ),
                             ),
-                          ),
-                        ],
+                            const Spacer(flex: 1),
+                            _buildInputBox(
+                              tr('Username', 'Kullanıcı Adı'),
+                              controller: _usernameController,
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) {
+                                if (_errorMessage != null) {
+                                  setState(() => _errorMessage = null);
+                                }
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _buildInputBox(
+                              tr('Email', 'E-posta'),
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) {
+                                if (_errorMessage != null) {
+                                  setState(() => _errorMessage = null);
+                                }
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _buildInputBox(
+                              tr('Password', 'Şifre'),
+                              controller: _passwordController,
+                              isPassword: true,
+                              obscureText: _obscurePassword,
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) {
+                                if (_errorMessage != null) {
+                                  setState(() => _errorMessage = null);
+                                }
+                              },
+                              onToggleVisibility: () {
+                                setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _buildInputBox(
+                              tr('Confirm Password', 'Şifreyi Onayla'),
+                              controller: _confirmPasswordController,
+                              isPassword: true,
+                              obscureText: _obscureConfirmPassword,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _handleSignUp(),
+                              onChanged: (_) {
+                                if (_errorMessage != null) {
+                                  setState(() => _errorMessage = null);
+                                }
+                              },
+                              onToggleVisibility: () {
+                                setState(
+                                  () => _obscureConfirmPassword =
+                                      !_obscureConfirmPassword,
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: Checkbox(
+                                    value: _agreed,
+                                    activeColor: theme.surface,
+                                    checkColor: theme.primaryText,
+                                    side: BorderSide(
+                                      color: theme.secondaryText,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    onChanged: (val) => setState(() {
+                                      _agreed = val ?? false;
+                                      if (_errorMessage != null) {
+                                        _errorMessage = null;
+                                      }
+                                    }),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => setState(() {
+                                      _agreed = !_agreed;
+                                      if (_errorMessage != null) {
+                                        _errorMessage = null;
+                                      }
+                                    }),
+                                    child: Text.rich(
+                                      TextSpan(
+                                        text: tr(
+                                          'I agree to the ',
+                                          'Şunları kabul ediyorum: ',
+                                        ),
+                                        style: TextStyle(
+                                          color: theme.secondaryText,
+                                          fontSize: 10.5,
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text: tr(
+                                              'Terms of Services',
+                                              'Kullanım Koşulları',
+                                            ),
+                                            style: TextStyle(
+                                              color: theme.primaryText,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          TextSpan(text: tr(' and ', ' ve ')),
+                                          TextSpan(
+                                            text: tr(
+                                              'Privacy Policy',
+                                              'Gizlilik Politikası',
+                                            ),
+                                            style: TextStyle(
+                                              color: theme.primaryText,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (_errorMessage != null) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFB91C1C)
+                                      .withValues(alpha: 0.22),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0xFFEF4444)
+                                        .withValues(alpha: 0.65),
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.error_outline,
+                                      color: Color(0xFFF87171),
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        _errorMessage!,
+                                        style: TextStyle(
+                                          color: theme.primaryText,
+                                          fontSize: 11.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 22),
+                            _buildSubmitButton(
+                              tr('Submit', 'Kayıt Ol'),
+                              _handleSignUp,
+                            ),
+                            const SizedBox(height: 14),
+                            GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: Text.rich(
+                                TextSpan(
+                                  text: tr(
+                                    'Already have an account? ',
+                                    'Zaten hesabın var mı? ',
+                                  ),
+                                  style: TextStyle(
+                                    color: theme.secondaryText,
+                                    fontSize: 12,
+                                  ),
+                                  children: [
+                                    TextSpan(
+                                      text: tr('Log in', 'Giriş yap'),
+                                      style: TextStyle(
+                                        color: theme.primaryText,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const Spacer(flex: 2),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 30),
-                      _buildSubmitButton(tr('Submit', 'Kayıt Ol'), () {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            settings: const RouteSettings(name: '/main'),
-                            builder: (context) => const MainNavigationScreen(),
-                          ),
-                          (route) => false,
-                        );
-                      }),
-                      const Spacer(flex: 3),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -3609,12 +4195,71 @@ class AppSettingsScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 36),
+                            const SizedBox(height: 26),
+                            ValueListenableBuilder<AuthAccount?>(
+                              valueListenable: currentUserNotifier,
+                              builder: (context, account, _) {
+                                if (account == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 11,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: theme.surface.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color:
+                                          theme.surface.withValues(alpha: 0.45),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.verified_user_outlined,
+                                        color: theme.primaryText,
+                                        size: 18,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              account.username,
+                                              style: TextStyle(
+                                                color: theme.primaryText,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              account.email,
+                                              style: TextStyle(
+                                                color: theme.secondaryText,
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                             SizedBox(
                               width: double.infinity,
                               height: 44,
                               child: ElevatedButton.icon(
                                 onPressed: () {
+                                  currentUserNotifier.value = null;
                                   mainTabNotifier.value = 0;
                                   Navigator.pushAndRemoveUntil(
                                     context,
@@ -3774,9 +4419,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _saveProfile() {
     final newUsername = _usernameController.text.trim();
     final newBio = _bioController.text.trim();
+    final resolvedUsername = newUsername.isNotEmpty ? newUsername : 'username';
 
-    userProfileNotifier.value = userProfileNotifier.value.copyWith(
-      username: newUsername.isNotEmpty ? newUsername : 'username',
+    final updatedProfile = userProfileNotifier.value.copyWith(
+      username: resolvedUsername,
       bio: newBio.isNotEmpty
           ? newBio
           : 'Add a short bio about your gaming journey...',
@@ -3784,6 +4430,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       avatarIcon: _selectedIcon,
       clearIcon: _selectedIcon == null,
     );
+
+    userProfileNotifier.value = updatedProfile;
+
+    final activeAccount = currentUserNotifier.value;
+    if (activeAccount != null) {
+      activeAccount.username = resolvedUsername;
+      activeAccount.profile = updatedProfile;
+      currentUserNotifier.value = activeAccount;
+    }
+
     Navigator.pop(context);
   }
 
@@ -4785,7 +5441,17 @@ Widget _buildGamePosterCard({
   );
 }
 
-Widget _buildInputBox(String hint, {bool isPassword = false}) {
+Widget _buildInputBox(
+  String hint, {
+  TextEditingController? controller,
+  bool isPassword = false,
+  bool obscureText = false,
+  VoidCallback? onToggleVisibility,
+  TextInputType? keyboardType,
+  TextInputAction? textInputAction,
+  ValueChanged<String>? onChanged,
+  ValueChanged<String>? onSubmitted,
+}) {
   final theme = appThemeNotifier.value;
 
   return Container(
@@ -4795,12 +5461,29 @@ Widget _buildInputBox(String hint, {bool isPassword = false}) {
       borderRadius: BorderRadius.circular(10),
     ),
     child: TextField(
-      obscureText: isPassword,
+      controller: controller,
+      obscureText: isPassword ? obscureText : false,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
       style: TextStyle(color: theme.primaryText, fontSize: 14),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(color: theme.secondaryText, fontSize: 13),
         border: InputBorder.none,
+        suffixIcon: isPassword && onToggleVisibility != null
+            ? IconButton(
+                icon: Icon(
+                  obscureText
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: theme.secondaryText,
+                  size: 18,
+                ),
+                onPressed: onToggleVisibility,
+              )
+            : null,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
