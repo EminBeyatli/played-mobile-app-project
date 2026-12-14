@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
 
 final ValueNotifier<int> mainTabNotifier = ValueNotifier<int>(0);
 
@@ -100,7 +102,6 @@ const List<AppThemePalette> allAppThemes = [
 final ValueNotifier<AppThemePalette> appThemeNotifier =
     ValueNotifier<AppThemePalette>(bordeauxTheme);
 
-/// Tema veya dil değiştiğinde sarılı olduğu ekranı anında yeniden çizer.
 class AppThemeLangBuilder extends StatelessWidget {
   final Widget Function(
     BuildContext context,
@@ -253,6 +254,11 @@ class GameInfo {
   final String posterTitle;
   final String year;
   final String company;
+  final String publisher;
+  final List<String> platforms;
+  final List<String> genres;
+  final int? metascore;
+  final double? metacriticUserScore;
   final String description;
   final Gradient posterGradient;
   final List<Color> bannerColors;
@@ -263,6 +269,11 @@ class GameInfo {
     required this.posterTitle,
     required this.year,
     required this.company,
+    this.publisher = '',
+    this.platforms = const [],
+    this.genres = const [],
+    this.metascore,
+    this.metacriticUserScore,
     required this.description,
     required this.posterGradient,
     required this.bannerColors,
@@ -270,6 +281,9 @@ class GameInfo {
   });
 
   double get averageRating {
+    if (metacriticUserScore != null && metacriticUserScore! > 0) {
+      return (metacriticUserScore! / 2.0).clamp(0.5, 5.0);
+    }
     if (reviews.isEmpty) return 0.0;
     final total =
         reviews.fold<double>(0.0, (sum, review) => sum + review.rating);
@@ -282,6 +296,11 @@ const GameInfo fortniteGame = GameInfo(
   posterTitle: 'FORTNITE',
   year: '2017',
   company: 'Epic Games',
+  publisher: 'Epic Games',
+  platforms: ['PC', 'PS5', 'Xbox Series X', 'Switch'],
+  genres: ['Shooter', 'Battle Royale'],
+  metascore: 81,
+  metacriticUserScore: 8.2,
   description:
       'Fortnite is the completely free multiplayer game where you and your friends collaborate to create your dream Fortnite world or battle to be the last one standing. Play both Battle Royale and Fortnite Creative for FREE. Download now and jump into the action.',
   posterGradient: LinearGradient(
@@ -319,18 +338,6 @@ const GameInfo fortniteGame = GameInfo(
       comment:
           'Great graphics and fast paced action. Definitely worth playing.',
     ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'Zero Build mode brought me back to the game, having a blast every night.',
-    ),
-    GameReview(
-      username: 'user6',
-      rating: 4,
-      comment:
-          'Classic battle royale experience, always fun with a full party.',
-    ),
   ],
 );
 
@@ -339,6 +346,11 @@ const GameInfo eldenRingGame = GameInfo(
   posterTitle: 'ELDEN RING',
   year: '2022',
   company: 'FromSoftware',
+  publisher: 'Bandai Namco Entertainment',
+  platforms: ['PC', 'PS5', 'PS4', 'Xbox Series X'],
+  genres: ['Action RPG', 'Open-World'],
+  metascore: 96,
+  metacriticUserScore: 8.2,
   description:
       'THE CRITICALLY ACCLAIMED FANTASY ACTION RPG. Rise, Tarnished, and be guided by grace to brandish the power of the Elden Ring and become an Elden Lord in the Lands Between.',
   posterGradient: LinearGradient(
@@ -374,18 +386,6 @@ const GameInfo eldenRingGame = GameInfo(
       username: 'user4',
       rating: 5,
       comment:
-          'Art direction, lore, and soundtrack are on another level. Hundreds of hours well spent.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'Every corner of the map hides a dungeon, weapon, or secret boss. Pure exploration joy.',
-    ),
-    GameReview(
-      username: 'user6',
-      rating: 4,
-      comment:
           'Finally beat Malenia after dozens of tries—best feeling in gaming!',
     ),
   ],
@@ -396,6 +396,11 @@ const GameInfo sekiroGame = GameInfo(
   posterTitle: 'SEKIRO',
   year: '2019',
   company: 'FromSoftware',
+  publisher: 'Activision',
+  platforms: ['PC', 'PS4', 'Xbox One'],
+  genres: ['Action Adventure', 'Souls-like'],
+  metascore: 90,
+  metacriticUserScore: 8.5,
   description:
       'Game of the Year - The Game Awards 2019 Best Action Game of 2019 - IGN Carve your own clever path to vengeance in the award winning adventure from developer FromSoftware, creators of Bloodborne and the Dark Souls series. Take Revenge. Restore Your Honor. Kill Ingeniously.',
   posterGradient: LinearGradient(
@@ -431,19 +436,7 @@ const GameInfo sekiroGame = GameInfo(
       username: 'user4',
       rating: 5,
       comment:
-          'Grappling hook movement and Ashina atmosphere are unforgettable.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
           'Pure skill-based combat with zero grinding shortcuts. A true 10/10 masterpiece.',
-    ),
-    GameReview(
-      username: 'user6',
-      rating: 4,
-      comment:
-          'Genichiro taught me how to actually play the game. Worth every single try.',
     ),
   ],
 );
@@ -453,6 +446,11 @@ const GameInfo itTakesTwoGame = GameInfo(
   posterTitle: 'IT TAKES TWO',
   year: '2021',
   company: 'Hazelight Studios',
+  publisher: 'Electronic Arts',
+  platforms: ['PC', 'PS5', 'Switch', 'Xbox Series X'],
+  genres: ['Action', 'Platformer', 'Co-op'],
+  metascore: 89,
+  metacriticUserScore: 8.8,
   description:
       'Embark on the craziest journey of your life in It Takes Two. Invite a friend to join for free with Friend’s Pass and work together across a huge variety of gleefully disruptive gameplay challenges. Winner of GAME OF THE YEAR at the Game Awards 2021.',
   posterGradient: LinearGradient(
@@ -484,24 +482,6 @@ const GameInfo itTakesTwoGame = GameInfo(
       comment:
           'Creative level design, great humor, and awesome teamwork puzzles.',
     ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Never gets repetitive for a single minute. Truly deserved Game of the Year.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'Such a charming and inventive adventure. Wish I could wipe my memory and play it again.',
-    ),
-    GameReview(
-      username: 'user6',
-      rating: 4,
-      comment:
-          'Great couch co-op experience with plenty of hilarious mini-games along the way.',
-    ),
   ],
 );
 
@@ -510,6 +490,11 @@ const GameInfo lolGame = GameInfo(
   posterTitle: 'LEAGUE OF LEGENDS',
   year: '2009',
   company: 'Riot Games',
+  publisher: 'Riot Games',
+  platforms: ['PC'],
+  genres: ['MOBA', 'Strategy'],
+  metascore: 78,
+  metacriticUserScore: 7.4,
   description:
       'Become a legend. Find your champion, master their abilities, and outplay your opponents in an epic 5v5 battle to destroy the enemy base.',
   posterGradient: LinearGradient(
@@ -541,24 +526,6 @@ const GameInfo lolGame = GameInfo(
       comment:
           'High skill ceiling and constant patches keep the meta interesting every season.',
     ),
-    GameReview(
-      username: 'user4',
-      rating: 3,
-      comment:
-          'Steep learning curve for newcomers, but super rewarding once you master your main.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'ARAM nights with friends never get old. Incredible music and worldbuilding too.',
-    ),
-    GameReview(
-      username: 'user6',
-      rating: 4,
-      comment:
-          'Been playing for years and still coming back every week for one more match.',
-    ),
   ],
 );
 
@@ -567,6 +534,11 @@ const GameInfo baldursGate3Game = GameInfo(
   posterTitle: "BALDUR'S GATE 3",
   year: '2023',
   company: 'Larian Studios',
+  publisher: 'Larian Studios',
+  platforms: ['PC', 'PS5', 'Xbox Series X'],
+  genres: ['RPG', 'Turn-Based Strategy'],
+  metascore: 96,
+  metacriticUserScore: 9.2,
   description:
       'Gather your party and return to the Forgotten Realms in a tale of fellowship and betrayal, sacrifice and survival, and the lure of absolute power. Winner of Game of the Year at The Game Awards 2023.',
   posterGradient: LinearGradient(
@@ -598,18 +570,6 @@ const GameInfo baldursGate3Game = GameInfo(
       comment:
           'Turn-based tactical combat feels deeply rewarding once you learn spell synergies.',
     ),
-    GameReview(
-      username: 'user4',
-      rating: 4.5,
-      comment:
-          'Over 150 hours on my first playthrough and I still missed whole storylines.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'Co-op campaign with friends is pure chaos in the best possible way.',
-    ),
   ],
 );
 
@@ -618,6 +578,11 @@ const GameInfo witcher3Game = GameInfo(
   posterTitle: 'THE WITCHER 3',
   year: '2015',
   company: 'CD PROJEKT RED',
+  publisher: 'CD PROJEKT RED',
+  platforms: ['PC', 'PS5', 'PS4', 'Switch', 'Xbox One'],
+  genres: ['Action RPG', 'Open-World'],
+  metascore: 93,
+  metacriticUserScore: 9.2,
   description:
       'You are Geralt of Rivia, mercenary monster slayer. Before you stands a war-torn, monster-infested continent you can explore at will. Your current contract? Tracking down Ciri — the Child of Prophecy, a living weapon that can alter the shape of the world.',
   posterGradient: LinearGradient(
@@ -649,18 +614,6 @@ const GameInfo witcher3Game = GameInfo(
       comment:
           'Gwent alone stole 40 hours of my life. Legendary open-world RPG.',
     ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Riding through Skellige with that soundtrack playing is unforgettable.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 4.5,
-      comment:
-          'Timeless masterpiece that still holds up remarkably well today.',
-    ),
   ],
 );
 
@@ -669,6 +622,11 @@ const GameInfo godOfWarGame = GameInfo(
   posterTitle: 'GOD OF WAR',
   year: '2018',
   company: 'Santa Monica Studio',
+  publisher: 'Sony Interactive Entertainment',
+  platforms: ['PS4', 'PC'],
+  genres: ['Action Adventure'],
+  metascore: 94,
+  metacriticUserScore: 9.1,
   description:
       'His vengeance against the Gods of Olympus years behind him, Kratos now lives as a man in the realm of Norse Gods and monsters. It is in this harsh, unforgiving world that he must fight to survive… and teach his son to do the same.',
   posterGradient: LinearGradient(
@@ -694,24 +652,6 @@ const GameInfo godOfWarGame = GameInfo(
       comment:
           'The single-shot camera makes every boss encounter feel extraordinarily cinematic.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 4.5,
-      comment:
-          'Sigrun Valkyrie fight tested every reflex I had. Incredible achievement.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Kratos and Atreus’s relationship develops naturally from start to finish.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 4.5,
-      comment:
-          'Flawless PC port on Steam with crisp visuals and buttery frame rates.',
-    ),
   ],
 );
 
@@ -720,6 +660,11 @@ const GameInfo redDead2Game = GameInfo(
   posterTitle: 'RED DEAD 2',
   year: '2018',
   company: 'Rockstar Games',
+  publisher: 'Rockstar Games',
+  platforms: ['PS4', 'Xbox One', 'PC'],
+  genres: ['Action Adventure', 'Open-World'],
+  metascore: 97,
+  metacriticUserScore: 8.9,
   description:
       'Winner of over 175 Game of the Year Awards and recipient of over 250 perfect scores, RDR2 is the epic tale of outlaw Arthur Morgan and the infamous Van der Linde gang, on the run across America at the dawn of the modern age.',
   posterGradient: LinearGradient(
@@ -745,24 +690,6 @@ const GameInfo redDead2Game = GameInfo(
       comment:
           'The level of detail in the open world still has not been surpassed.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 4.5,
-      comment:
-          'Slow-paced deliberately, and once you sink into it, nothing else compares.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Chapter 6 broke me completely. An unforgettable interactive western.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 4.5,
-      comment:
-          'Hunting, fishing, and riding across the Heartlands is pure relaxation.',
-    ),
   ],
 );
 
@@ -771,6 +698,11 @@ const GameInfo blackMythWukongGame = GameInfo(
   posterTitle: 'WUKONG',
   year: '2024',
   company: 'Game Science',
+  publisher: 'Game Science',
+  platforms: ['PC', 'PS5'],
+  genres: ['Action RPG'],
+  metascore: 81,
+  metacriticUserScore: 8.3,
   description:
       'Black Myth: Wukong is an action RPG rooted in Chinese mythology. You shall set out as the Destined One to venture into the challenges and marvels ahead, to uncover the obscured truth beneath the veil of a glorious legend from the past.',
   posterGradient: LinearGradient(
@@ -796,24 +728,6 @@ const GameInfo blackMythWukongGame = GameInfo(
       comment:
           'Animated chapter endings are genuine works of art.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 4.5,
-      comment:
-          'Erlang and the Great Sage fights are among the best action bosses ever.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 4,
-      comment:
-          'Gorgeous environments inspired by Journey to the West.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'Steam Game of the Year winner for a reason—non-stop spectacle.',
-    ),
   ],
 );
 
@@ -822,6 +736,11 @@ const GameInfo hadesGame = GameInfo(
   posterTitle: 'HADES',
   year: '2020',
   company: 'Supergiant Games',
+  publisher: 'Supergiant Games',
+  platforms: ['PC', 'Switch', 'PS5', 'Xbox Series X'],
+  genres: ['Roguelike', 'Action'],
+  metascore: 93,
+  metacriticUserScore: 8.9,
   description:
       'Defy the god of the dead as you hack and slash out of the Underworld in this rogue-like dungeon crawler from the creators of Bastion, Transistor, and Pyre.',
   posterGradient: LinearGradient(
@@ -847,24 +766,6 @@ const GameInfo hadesGame = GameInfo(
       comment:
           'Even dying feels rewarding because the story and character dialogues keep progressing.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 4.5,
-      comment:
-          'Darren Korb’s soundtrack goes insanely hard during boss fights.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Every weapon aspect completely transforms how you approach a run.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 4.5,
-      comment:
-          'Perfect game on both desktop and handheld.',
-    ),
   ],
 );
 
@@ -873,6 +774,11 @@ const GameInfo cyberpunkGame = GameInfo(
   posterTitle: 'CYBERPUNK 2077',
   year: '2020',
   company: 'CD PROJEKT RED',
+  publisher: 'CD PROJEKT RED',
+  platforms: ['PC', 'PS5', 'Xbox Series X'],
+  genres: ['Action RPG', 'Sci-Fi'],
+  metascore: 86,
+  metacriticUserScore: 7.8,
   description:
       'Cyberpunk 2077 is an open-world, action-adventure RPG set in the dark future of Night City — a dangerous megalopolis obsessed with power, glamor, and ceaseless body modification.',
   posterGradient: LinearGradient(
@@ -898,24 +804,6 @@ const GameInfo cyberpunkGame = GameInfo(
       comment:
           'Night City’s verticality and atmosphere at night in the rain are unmatched.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 4.5,
-      comment:
-          'Sandevistan katana builds make you feel like an unstoppable cyber-ninja.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Incredible voice acting, music, and emotional story arcs.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 4,
-      comment:
-          'Dogtown expansion alone rivals full AAA releases.',
-    ),
   ],
 );
 
@@ -924,6 +812,11 @@ const GameInfo hollowKnightGame = GameInfo(
   posterTitle: 'HOLLOW KNIGHT',
   year: '2017',
   company: 'Team Cherry',
+  publisher: 'Team Cherry',
+  platforms: ['PC', 'Switch', 'PS4', 'Xbox One'],
+  genres: ['Metroidvania', 'Platformer'],
+  metascore: 90,
+  metacriticUserScore: 9.0,
   description:
       'Forge your own path in Hollow Knight! An epic action adventure through a vast ruined kingdom of insects and heroes. Explore twisting caverns, battle tainted creatures and befriend bizarre bugs, all in a classic, hand-drawn 2D style.',
   posterGradient: LinearGradient(
@@ -949,24 +842,6 @@ const GameInfo hollowKnightGame = GameInfo(
       comment:
           'City of Tears rain and piano theme give me chills every time.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 4.5,
-      comment:
-          'Mantis Lords and Nightmare King Grimm are unforgettable boss dances.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 5,
-      comment:
-          'Massive amount of handcrafted content for an indie price.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 4.5,
-      comment:
-          'Razor-sharp platforming and tight controls from the very first minute.',
-    ),
   ],
 );
 
@@ -975,6 +850,11 @@ const GameInfo portal2Game = GameInfo(
   posterTitle: 'PORTAL 2',
   year: '2011',
   company: 'Valve',
+  publisher: 'Valve',
+  platforms: ['PC', 'Switch', 'PS3', 'Xbox 360'],
+  genres: ['Puzzle', 'First-Person'],
+  metascore: 95,
+  metacriticUserScore: 9.1,
   description:
       'The Perpetual Testing Initiative has been expanded to allow you to design co-op puzzles for you and your friends! Return to Aperture Science Laboratories for an award-winning blend of physics puzzles and razor-sharp comedy.',
   posterGradient: LinearGradient(
@@ -1000,43 +880,460 @@ const GameInfo portal2Game = GameInfo(
       comment:
           'Genius puzzle design that makes you feel brilliant every time a solution clicks.',
     ),
-    GameReview(
-      username: 'user3',
-      rating: 5,
-      comment:
-          'Co-op campaign is mandatory gaming with a friend.',
-    ),
-    GameReview(
-      username: 'user4',
-      rating: 4.5,
-      comment:
-          'Over a decade later and still one of the highest-rated games on Steam.',
-    ),
-    GameReview(
-      username: 'user5',
-      rating: 5,
-      comment:
-          'Flawless pacing from start to that unforgettable ending.',
-    ),
   ],
 );
 
-const List<GameInfo> allSteamGames = [
-  fortniteGame,
-  eldenRingGame,
+const List<GameInfo> fallbackCuratedGames = [
   baldursGate3Game,
-  sekiroGame,
-  blackMythWukongGame,
-  witcher3Game,
-  itTakesTwoGame,
-  godOfWarGame,
+  eldenRingGame,
   redDead2Game,
-  hadesGame,
-  cyberpunkGame,
-  hollowKnightGame,
   portal2Game,
+  godOfWarGame,
+  witcher3Game,
+  hadesGame,
+  sekiroGame,
+  hollowKnightGame,
+  itTakesTwoGame,
+  cyberpunkGame,
+  blackMythWukongGame,
+  fortniteGame,
   lolGame,
 ];
+
+// ============================================================================
+// GITHUB METACRITIC DATASET ENTEGRASYONU
+// Kaynak: https://github.com/StadynR/metacritic-reviews-dataset.git
+// ============================================================================
+class MetacriticDatasetState {
+  final List<GameInfo> games;
+  final bool isLoading;
+  final bool isLoadedFromGitHub;
+  final String? errorMessage;
+
+  const MetacriticDatasetState({
+    required this.games,
+    this.isLoading = false,
+    this.isLoadedFromGitHub = false,
+    this.errorMessage,
+  });
+
+  MetacriticDatasetState copyWith({
+    List<GameInfo>? games,
+    bool? isLoading,
+    bool? isLoadedFromGitHub,
+    String? errorMessage,
+    bool clearError = false,
+  }) {
+    return MetacriticDatasetState(
+      games: games ?? this.games,
+      isLoading: isLoading ?? this.isLoading,
+      isLoadedFromGitHub: isLoadedFromGitHub ?? this.isLoadedFromGitHub,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
+}
+
+class MetacriticRepository {
+  MetacriticRepository._();
+  static final MetacriticRepository instance = MetacriticRepository._();
+
+  static const String _cleanCsvUrl =
+      'https://raw.githubusercontent.com/StadynR/metacritic-reviews-dataset/main/metacritic_dataset_clean.csv';
+
+  final ValueNotifier<MetacriticDatasetState> state =
+      ValueNotifier<MetacriticDatasetState>(
+    const MetacriticDatasetState(
+      games: fallbackCuratedGames,
+      isLoading: false,
+      isLoadedFromGitHub: false,
+    ),
+  );
+
+  bool _isFetching = false;
+
+  Future<void> loadFromGitHub({bool forceRefresh = false}) async {
+    if (_isFetching) return;
+    if (state.value.isLoadedFromGitHub && !forceRefresh) return;
+
+    _isFetching = true;
+    state.value = state.value.copyWith(isLoading: true, clearError: true);
+
+    try {
+      final uri = Uri.parse(_cleanCsvUrl);
+      final csvContent = await NetworkAssetBundle(uri).loadString(_cleanCsvUrl);
+      final parsedMaps = await compute(_parseMetacriticCsvInIsolate, csvContent);
+
+      if (parsedMaps.isEmpty) {
+        state.value = state.value.copyWith(
+          isLoading: false,
+          errorMessage: 'Dataset parsed empty.',
+        );
+        return;
+      }
+
+      // Yerleşik özel poster tasarımlarını koruyup GitHub veri setiyle birleştir
+      final Map<String, GameInfo> curatedByTitle = {
+        for (final g in fallbackCuratedGames) g.title.toLowerCase(): g,
+      };
+
+      final List<GameInfo> combinedGames = [];
+      for (final item in parsedMaps) {
+        final title = item['title'] as String;
+        final key = title.toLowerCase();
+        final curated = curatedByTitle.remove(key);
+
+        final int? metascore = item['metascore'] as int?;
+        final double? userScore = item['user_score'] as double?;
+        final String year = item['year'] as String;
+        final String developer = item['developer'] as String;
+        final String publisher = item['publisher'] as String;
+        final List<String> platforms =
+            List<String>.from(item['platforms'] as List);
+        final List<String> genres = List<String>.from(item['genres'] as List);
+
+        if (curated != null) {
+          combinedGames.add(
+            GameInfo(
+              title: curated.title,
+              posterTitle: curated.posterTitle,
+              year: year.isNotEmpty ? year : curated.year,
+              company: developer.isNotEmpty ? developer : curated.company,
+              publisher: publisher.isNotEmpty ? publisher : curated.publisher,
+              platforms: platforms.isNotEmpty ? platforms : curated.platforms,
+              genres: genres.isNotEmpty ? genres : curated.genres,
+              metascore: metascore ?? curated.metascore,
+              metacriticUserScore: userScore ?? curated.metacriticUserScore,
+              description: curated.description,
+              posterGradient: curated.posterGradient,
+              bannerColors: curated.bannerColors,
+              reviews: curated.reviews,
+            ),
+          );
+        } else {
+          combinedGames.add(
+            _buildGameInfoFromDatasetRow(
+              title: title,
+              year: year,
+              developer: developer,
+              publisher: publisher,
+              platforms: platforms,
+              genres: genres,
+              metascore: metascore,
+              userScore: userScore,
+            ),
+          );
+        }
+      }
+
+      // GitHub veri setinde olmayan yerleşik oyunlar varsa listeye ekle
+      combinedGames.addAll(curatedByTitle.values);
+
+      state.value = MetacriticDatasetState(
+        games: combinedGames,
+        isLoading: false,
+        isLoadedFromGitHub: true,
+      );
+    } catch (e) {
+      state.value = state.value.copyWith(
+        isLoading: false,
+        errorMessage: e.toString(),
+      );
+    } finally {
+      _isFetching = false;
+    }
+  }
+}
+
+const List<List<Color>> _generatedPosterPalettes = [
+  [Color(0xFF1D3557), Color(0xFF457B9D)],
+  [Color(0xFF3D1E6D), Color(0xFFE45858)],
+  [Color(0xFF1B4332), Color(0xFF52B788)],
+  [Color(0xFF4A1942), Color(0xFFC8553D)],
+  [Color(0xFF14213D), Color(0xFFFCA311)],
+  [Color(0xFF2B2D42), Color(0xFFD90429)],
+  [Color(0xFF0F4C5C), Color(0xFFE36414)],
+  [Color(0xFF240046), Color(0xFF9D4EDD)],
+  [Color(0xFF33272A), Color(0xFFFF8BA7)],
+  [Color(0xFF102A43), Color(0xFF2CB1BC)],
+];
+
+GameInfo _buildGameInfoFromDatasetRow({
+  required String title,
+  required String year,
+  required String developer,
+  required String publisher,
+  required List<String> platforms,
+  required List<String> genres,
+  required int? metascore,
+  required double? userScore,
+}) {
+  final int paletteIdx = title.hashCode.abs() % _generatedPosterPalettes.length;
+  final colors = _generatedPosterPalettes[paletteIdx];
+
+  final String genreText =
+      genres.isNotEmpty ? genres.join(', ') : 'Video Game';
+  final String platformText =
+      platforms.isNotEmpty ? platforms.join(', ') : 'Multi-platform';
+  final String studioText = developer.isNotEmpty
+      ? developer
+      : (publisher.isNotEmpty ? publisher : 'Unknown Studio');
+  final String scoreSummary = [
+    if (metascore != null) 'Metascore: $metascore/100',
+    if (userScore != null) 'User Score: ${userScore.toStringAsFixed(1)}/10',
+  ].join(' · ');
+
+  final String description =
+      '$title ($year) is a $genreText title developed by $studioText'
+      '${publisher.isNotEmpty && publisher != studioText ? ' and published by $publisher' : ''}. '
+      'Available on $platformText.'
+      '${scoreSummary.isNotEmpty ? ' Metacritic reception — $scoreSummary.' : ''}';
+
+  final double fiveStarRating = userScore != null && userScore > 0
+      ? (userScore / 2.0).clamp(1.0, 5.0)
+      : (metascore != null ? (metascore / 20.0).clamp(1.0, 5.0) : 4.2);
+  final double roundedHalf = (fiveStarRating * 2).round() / 2.0;
+
+  final List<GameReview> generatedReviews = [
+    GameReview(
+      username: 'metacritic_critic',
+      rating: metascore != null
+          ? ((metascore / 20.0).clamp(1.0, 5.0) * 2).round() / 2.0
+          : roundedHalf,
+      comment: metascore != null
+          ? 'Critic consensus ($metascore/100): Standout $genreText release from $studioText.'
+          : 'Great $genreText experience on $platformText.',
+    ),
+    GameReview(
+      username: 'player_${title.hashCode.abs() % 900 + 100}',
+      rating: roundedHalf,
+      comment:
+          'Played on ${platforms.isNotEmpty ? platforms.first : 'PC'}. Really enjoyed the gameplay and atmosphere!',
+    ),
+  ];
+
+  return GameInfo(
+    title: title,
+    posterTitle: title.toUpperCase(),
+    year: year.isNotEmpty ? year : 'N/A',
+    company: studioText,
+    publisher: publisher,
+    platforms: platforms,
+    genres: genres,
+    metascore: metascore,
+    metacriticUserScore: userScore,
+    description: description,
+    posterGradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: colors,
+    ),
+    bannerColors: [
+      colors[0],
+      colors[1],
+      const Color(0xFF2C0016),
+    ],
+    reviews: generatedReviews,
+  );
+}
+
+/// Arka plan isolate üzerinde çalışan RFC-4180 uyumlu CSV ayrıştırıcı
+List> _parseMetacriticCsvInIsolate(String csvText) {
+  final rows = _parseCsvRows(csvText);
+  if (rows.length < 2) return const [];
+
+  final header = rows.first.map((h) => h.trim().toLowerCase()).toList();
+  final int nameIdx = header.indexOf('name');
+  final int platformIdx = header.indexOf('platform');
+  final int releaseDateIdx = header.indexOf('release_date');
+  final int metascoreIdx = header.indexOf('metascore');
+  final int userScoreIdx = header.indexOf('user_score');
+  final int developerIdx = header.indexOf('developer');
+  final int publisherIdx = header.indexOf('publisher');
+  final int genreIdx = header.indexOf('genre');
+
+  if (nameIdx == -1) return const [];
+
+  final Map<String, Map<String, dynamic>> groupedGames = {};
+  final yearRegex = RegExp(r'\b(19|20)\d{2}\b');
+
+  for (int i = 1; i < rows.length; i++) {
+    final row = rows[i];
+    if (row.length <= nameIdx) continue;
+
+    final String rawName = row[nameIdx].trim();
+    if (rawName.isEmpty) continue;
+
+    final String key = rawName.toLowerCase();
+    final String platform =
+        platformIdx != -1 && row.length > platformIdx ? row[platformIdx].trim() : '';
+    final String releaseDate = releaseDateIdx != -1 && row.length > releaseDateIdx
+        ? row[releaseDateIdx].trim()
+        : '';
+    final String yearMatch = yearRegex.firstMatch(releaseDate)?.group(0) ?? '';
+
+    int? metascore;
+    if (metascoreIdx != -1 && row.length > metascoreIdx) {
+      final parsedMeta = double.tryParse(row[metascoreIdx].trim());
+      if (parsedMeta != null && parsedMeta > 0) {
+        metascore = parsedMeta.round();
+      }
+    }
+
+    double? userScore;
+    if (userScoreIdx != -1 && row.length > userScoreIdx) {
+      final parsedUser = double.tryParse(row[userScoreIdx].trim());
+      if (parsedUser != null && parsedUser > 0) {
+        userScore = parsedUser;
+      }
+    }
+
+    final String developer = developerIdx != -1 && row.length > developerIdx
+        ? _cleanListString(row[developerIdx])
+        : '';
+    final String publisher = publisherIdx != -1 && row.length > publisherIdx
+        ? _cleanListString(row[publisherIdx])
+        : '';
+    final List<String> genres = genreIdx != -1 && row.length > genreIdx
+        ? _parsePythonList(row[genreIdx])
+        : const [];
+
+    final existing = groupedGames[key];
+    if (existing == null) {
+      groupedGames[key] = {
+        'title': rawName,
+        'year': yearMatch,
+        'metascore': metascore,
+        'user_score': userScore,
+        'developer': developer,
+        'publisher': publisher,
+        'platforms': <String>{if (platform.isNotEmpty) platform},
+        'genres': <String>{...genres},
+      };
+    } else {
+      if (platform.isNotEmpty) {
+        (existing['platforms'] as Set<String>).add(platform);
+      }
+      (existing['genres'] as Set<String>).addAll(genres);
+
+      if ((existing['year'] as String).isEmpty && yearMatch.isNotEmpty) {
+        existing['year'] = yearMatch;
+      }
+      if ((existing['developer'] as String).isEmpty && developer.isNotEmpty) {
+        existing['developer'] = developer;
+      }
+      if ((existing['publisher'] as String).isEmpty && publisher.isNotEmpty) {
+        existing['publisher'] = publisher;
+      }
+
+      final int? prevMeta = existing['metascore'] as int?;
+      if (metascore != null && (prevMeta == null || metascore > prevMeta)) {
+        existing['metascore'] = metascore;
+      }
+
+      final double? prevUser = existing['user_score'] as double?;
+      if (userScore != null && (prevUser == null || userScore > prevUser)) {
+        existing['user_score'] = userScore;
+      }
+    }
+  }
+
+  final List> result = groupedGames.values.map((entry) {
+    return {
+      'title': entry['title'],
+      'year': entry['year'],
+      'metascore': entry['metascore'],
+      'user_score': entry['user_score'],
+      'developer': entry['developer'],
+      'publisher': entry['publisher'],
+      'platforms': (entry['platforms'] as Set<String>).toList(),
+      'genres': (entry['genres'] as Set<String>).toList(),
+    };
+  }).toList();
+
+  // Metascore + UserScore bazlı sıralama
+  result.sort((a, b) {
+    final double scoreA = ((a['metascore'] as int?) ?? 0).toDouble() +
+        (((a['user_score'] as double?) ?? 0.0) * 10.0);
+    final double scoreB = ((b['metascore'] as int?) ?? 0).toDouble() +
+        (((b['user_score'] as double?) ?? 0.0) * 10.0);
+    final cmp = scoreB.compareTo(scoreA);
+    if (cmp != 0) return cmp;
+    return (a['title'] as String).compareTo(b['title'] as String);
+  });
+
+  return result;
+}
+
+List<String> _parsePythonList(String raw) {
+  String cleaned = raw.trim();
+  if (cleaned.isEmpty || cleaned.toLowerCase() == 'nan') return const [];
+  if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+    cleaned = cleaned.substring(1, cleaned.length - 1);
+  }
+  return cleaned
+      .split(',')
+      .map((item) => item.replaceAll("'", '').replaceAll('"', '').trim())
+      .where((item) => item.isNotEmpty && item.toLowerCase() != 'nan')
+      .toList();
+}
+
+String _cleanListString(String raw) {
+  final items = _parsePythonList(raw);
+  return items.join(', ');
+}
+
+List<List<String>> _parseCsvRows(String input) {
+  final List<List<String>> rows = [];
+  List<String> currentRow = [];
+  final StringBuffer field = StringBuffer();
+  bool inQuotes = false;
+
+  for (int i = 0; i < input.length; i++) {
+    final String char = input[i];
+
+    if (inQuotes) {
+      if (char == '"') {
+        if (i + 1 < input.length && input[i + 1] == '"') {
+          field.write('"');
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field.write(char);
+      }
+    } else {
+      if (char == '"') {
+        inQuotes = true;
+      } else if (char == ',') {
+        currentRow.add(field.toString());
+        field.clear();
+      } else if (char == '\r') {
+        if (i + 1 < input.length && input[i + 1] == '\n') {
+          i++;
+        }
+        currentRow.add(field.toString());
+        field.clear();
+        rows.add(currentRow);
+        currentRow = [];
+      } else if (char == '\n') {
+        currentRow.add(field.toString());
+        field.clear();
+        rows.add(currentRow);
+        currentRow = [];
+      } else {
+        field.write(char);
+      }
+    }
+  }
+
+  if (field.isNotEmpty || currentRow.isNotEmpty) {
+    currentRow.add(field.toString());
+    rows.add(currentRow);
+  }
+
+  return rows;
+}
 
 const List<FriendFeedReview> friendFeedReviews = [
   FriendFeedReview(
@@ -1280,6 +1577,8 @@ double _posterTitleFontSize(String posterTitle, {bool isSmall = false}) {
 }
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  MetacriticRepository.instance.loadFromGitHub();
   runApp(const PlayedApp());
 }
 
@@ -2172,7 +2471,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-// 4. EKRAN: FEED / HOME (412x917 - Üstte yan yana sekme butonları + Ekranı kaplayan dikey kaydırmalı container)
+// 4. EKRAN: FEED / HOME (412x917 - Metacritic GitHub datasetinden beslenen Trending & Arkadaş yorumları)
 class FeedHomeScreen extends StatefulWidget {
   const FeedHomeScreen({super.key});
 
@@ -2183,93 +2482,122 @@ class FeedHomeScreen extends StatefulWidget {
 class _FeedHomeScreenState extends State<FeedHomeScreen> {
   int _selectedSection = 0;
 
-  static const List<GameInfo> _trendingGames = [
-    baldursGate3Game,
-    eldenRingGame,
-    sekiroGame,
-    blackMythWukongGame,
-    itTakesTwoGame,
-    godOfWarGame,
-    redDead2Game,
-    witcher3Game,
-    cyberpunkGame,
-    hadesGame,
-    fortniteGame,
-    lolGame,
-  ];
-
   @override
   Widget build(BuildContext context) {
     return AppThemeLangBuilder(
       builder: (context, theme, _) {
-        return SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 412),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 16),
-                    Text(
-                      'played',
-                      style: TextStyle(
-                        color: theme.primaryText,
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
+        return ValueListenableBuilder<MetacriticDatasetState>(
+          valueListenable: MetacriticRepository.instance.state,
+          builder: (context, datasetState, _) {
+            final trendingGames = datasetState.games.take(60).toList();
+
+            return SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 412),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Column(
                       children: [
-                        Expanded(
-                          child: _buildSectionTabButton(
-                            theme: theme,
-                            label: tr('Trending', 'Trendler'),
-                            isSelected: _selectedSection == 0,
-                            onTap: () => setState(() => _selectedSection = 0),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _buildSectionTabButton(
-                            theme: theme,
-                            label: tr(
-                              'Reviews from friends',
-                              'Arkadaş yorumları',
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'played',
+                              style: TextStyle(
+                                color: theme.primaryText,
+                                fontSize: 30,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                              ),
                             ),
-                            isSelected: _selectedSection == 1,
-                            onTap: () => setState(() => _selectedSection = 1),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.surface.withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: datasetState.isLoading
+                                  ? SizedBox(
+                                      width: 11,
+                                      height: 11,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.6,
+                                        color: theme.primaryText,
+                                      ),
+                                    )
+                                  : Text(
+                                      datasetState.isLoadedFromGitHub
+                                          ? 'Metacritic · ${datasetState.games.length}'
+                                          : '${datasetState.games.length} ${tr('games', 'oyun')}',
+                                      style: TextStyle(
+                                        color: theme.primaryText,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildSectionTabButton(
+                                theme: theme,
+                                label: tr('Trending', 'Trendler'),
+                                isSelected: _selectedSection == 0,
+                                onTap: () =>
+                                    setState(() => _selectedSection = 0),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _buildSectionTabButton(
+                                theme: theme,
+                                label: tr(
+                                  'Reviews from friends',
+                                  'Arkadaş yorumları',
+                                ),
+                                isSelected: _selectedSection == 1,
+                                onTap: () =>
+                                    setState(() => _selectedSection = 1),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: theme.surface.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: theme.surface.withValues(alpha: 0.5),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: _selectedSection == 0
+                                  ? _buildTrendingGrid(theme, trendingGames)
+                                  : _buildFriendsReviewsList(theme),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: theme.surface.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: theme.surface.withValues(alpha: 0.5),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: _selectedSection == 0
-                              ? _buildTrendingGrid(theme)
-                              : _buildFriendsReviewsList(theme),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -2314,11 +2642,14 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
     );
   }
 
-  Widget _buildTrendingGrid(AppThemePalette theme) {
+  Widget _buildTrendingGrid(
+    AppThemePalette theme,
+    List<GameInfo> trendingGames,
+  ) {
     return GridView.builder(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(12),
-      itemCount: _trendingGames.length,
+      itemCount: trendingGames.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
@@ -2326,7 +2657,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
         childAspectRatio: 0.66,
       ),
       itemBuilder: (context, index) {
-        final game = _trendingGames[index];
+        final game = trendingGames[index];
         return GestureDetector(
           onTap: () {
             Navigator.push(
@@ -2361,10 +2692,12 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
-                            '#${index + 1}',
+                            game.metascore != null
+                                ? 'MC ${game.metascore}'
+                                : '#${index + 1}',
                             style: const TextStyle(
-                              color: Color(0xFFE4CBBF),
-                              fontSize: 10,
+                              color: Color(0xFF4ADE80),
+                              fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -2640,7 +2973,7 @@ class _FeedHomeScreenState extends State<FeedHomeScreen> {
   }
 }
 
-// 5. EKRAN: SEARCH (412x917 - Önce oyun adı, sonra yayıncı adı öncelikli akıllı sıralama)
+// 5. EKRAN: SEARCH (412x917 - Metacritic GitHub veri setinde akıllı sıralamalı arama)
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -2687,6 +3020,8 @@ class _SearchScreenState extends State<SearchScreen> {
   int _getSearchPriority(GameInfo game, String query) {
     final title = game.title.toLowerCase();
     final company = game.company.toLowerCase();
+    final publisher = game.publisher.toLowerCase();
+    final genreStr = game.genres.join(' ').toLowerCase();
     final year = game.year.toLowerCase();
 
     final titleWords = title.split(RegExp(r"[\s:\-']+"));
@@ -2699,21 +3034,24 @@ class _SearchScreenState extends State<SearchScreen> {
     if (title.contains(query)) return 3;
 
     // 2. Öncelik: Yapımcı / Yayıncı adı
-    if (company == query) return 4;
-    if (company.startsWith(query)) return 5;
+    if (company == query || publisher == query) return 4;
+    if (company.startsWith(query) || publisher.startsWith(query)) return 5;
     if (companyWords.any((w) => w.startsWith(query))) return 6;
-    if (company.contains(query)) return 7;
+    if (company.contains(query) || publisher.contains(query)) return 7;
 
-    // 3. Öncelik: Çıkış yılı
-    if (year.startsWith(query)) return 8;
-    if (year.contains(query)) return 9;
+    // 3. Öncelik: Tür (Genre)
+    if (genreStr.contains(query)) return 8;
+
+    // 4. Öncelik: Çıkış yılı
+    if (year.startsWith(query)) return 9;
+    if (year.contains(query)) return 10;
 
     return -1;
   }
 
-  List<GameInfo> _searchAndRankGames(String query) {
+  List<GameInfo> _searchAndRankGames(List<GameInfo> source, String query) {
     final scored = <({GameInfo game, int priority})>[];
-    for (final game in allSteamGames) {
+    for (final game in source) {
       final priority = _getSearchPriority(game, query);
       if (priority >= 0) {
         scored.add((game: game, priority: priority));
@@ -2724,134 +3062,160 @@ class _SearchScreenState extends State<SearchScreen> {
       if (priorityCompare != 0) return priorityCompare;
       return a.game.title.compareTo(b.game.title);
     });
-    return scored.map((entry) => entry.game).toList();
+    return scored.take(100).map((entry) => entry.game).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return AppThemeLangBuilder(
       builder: (context, theme, _) {
-        final trimmed = _query.trim().toLowerCase();
-        final List<GameInfo> displayedGames = trimmed.isEmpty
-            ? _recentlySearchedGames
-            : _searchAndRankGames(trimmed);
+        return ValueListenableBuilder<MetacriticDatasetState>(
+          valueListenable: MetacriticRepository.instance.state,
+          builder: (context, datasetState, _) {
+            final trimmed = _query.trim().toLowerCase();
+            final List<GameInfo> displayedGames = trimmed.isEmpty
+                ? _recentlySearchedGames
+                : _searchAndRankGames(datasetState.games, trimmed);
 
-        return SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 412),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 20),
-                    Container(
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: theme.surface,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (value) => setState(() => _query = value),
-                        style: TextStyle(
-                          color: theme.primaryText,
-                          fontSize: 14,
-                        ),
-                        decoration: InputDecoration(
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: theme.secondaryText,
-                            size: 20,
+            return SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 412),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 20),
+                        Container(
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: theme.surface,
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          suffixIcon: _query.isNotEmpty
-                              ? IconButton(
-                                  icon: Icon(
-                                    Icons.close,
-                                    color: theme.secondaryText,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() => _query = '');
-                                  },
-                                )
-                              : null,
-                          hintText: tr('Search', 'Ara'),
-                          hintStyle: TextStyle(
-                            color: theme.secondaryText,
-                            fontSize: 14,
-                          ),
-                          border: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 11),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      trimmed.isEmpty
-                          ? tr('Recently searched', 'Son arananlar')
-                          : '${tr('Results', 'Sonuçlar')} (${displayedGames.length})',
-                      style: TextStyle(
-                        color: theme.secondaryText,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(
-                          color: theme.surface.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: theme.surface.withValues(alpha: 0.5),
-                            width: 0.8,
+                          child: TextField(
+                            controller: _searchController,
+                            onChanged: (value) =>
+                                setState(() => _query = value),
+                            style: TextStyle(
+                              color: theme.primaryText,
+                              fontSize: 14,
+                            ),
+                            decoration: InputDecoration(
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: theme.secondaryText,
+                                size: 20,
+                              ),
+                              suffixIcon: _query.isNotEmpty
+                                  ? IconButton(
+                                      icon: Icon(
+                                        Icons.close,
+                                        color: theme.secondaryText,
+                                        size: 18,
+                                      ),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() => _query = '');
+                                      },
+                                    )
+                                  : null,
+                              hintText: tr(
+                                'Search ${datasetState.games.length} games...',
+                                '${datasetState.games.length} oyun içinde ara...',
+                              ),
+                              hintStyle: TextStyle(
+                                color: theme.secondaryText,
+                                fontSize: 13.5,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 11),
+                            ),
                           ),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: displayedGames.isEmpty
-                              ? Center(
-                                  child: Text(
-                                    tr(
-                                      'No matching games found.',
-                                      'Eşleşen oyun bulunamadı.',
-                                    ),
-                                    style: TextStyle(
-                                      color: theme.secondaryText,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                )
-                              : ListView.separated(
-                                  physics: const BouncingScrollPhysics(),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  itemCount: displayedGames.length,
-                                  separatorBuilder: (_, _) => Divider(
-                                    color: theme.surface.withValues(alpha: 0.4),
-                                    height: 14,
-                                    thickness: 0.6,
-                                  ),
-                                  itemBuilder: (context, index) {
-                                    final game = displayedGames[index];
-                                    return _buildSearchGameRow(theme, game);
-                                  },
+                        const SizedBox(height: 18),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              trimmed.isEmpty
+                                  ? tr('Recently searched', 'Son arananlar')
+                                  : '${tr('Results', 'Sonuçlar')} (${displayedGames.length})',
+                              style: TextStyle(
+                                color: theme.secondaryText,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            if (datasetState.isLoading)
+                              Text(
+                                tr(
+                                  'Syncing Metacritic...',
+                                  'Metacritic yükleniyor...',
                                 ),
+                                style: TextStyle(
+                                  color: theme.secondaryText,
+                                  fontSize: 11,
+                                ),
+                              ),
+                          ],
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                        Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 14),
+                            decoration: BoxDecoration(
+                              color: theme.surface.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: theme.surface.withValues(alpha: 0.5),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: displayedGames.isEmpty
+                                  ? Center(
+                                      child: Text(
+                                        tr(
+                                          'No matching games found.',
+                                          'Eşleşen oyun bulunamadı.',
+                                        ),
+                                        style: TextStyle(
+                                          color: theme.secondaryText,
+                                          fontSize: 12.5,
+                                        ),
+                                      ),
+                                    )
+                                  : ListView.separated(
+                                      physics: const BouncingScrollPhysics(),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 10,
+                                      ),
+                                      itemCount: displayedGames.length,
+                                      separatorBuilder: (_, _) => Divider(
+                                        color:
+                                            theme.surface.withValues(alpha: 0.4),
+                                        height: 14,
+                                        thickness: 0.6,
+                                      ),
+                                      itemBuilder: (context, index) {
+                                        final game = displayedGames[index];
+                                        return _buildSearchGameRow(theme, game);
+                                      },
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -2943,6 +3307,33 @@ class _SearchScreenState extends State<SearchScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      if (game.metascore != null) ...[
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF16A34A)
+                                .withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: const Color(0xFF4ADE80)
+                                  .withValues(alpha: 0.55),
+                              width: 0.6,
+                            ),
+                          ),
+                          child: Text(
+                            'Metascore ${game.metascore}',
+                            style: TextStyle(
+                              color: theme.primaryText,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],
@@ -2960,7 +3351,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 }
 
-// 6. EKRAN: GAME DETAIL (412x917 - Sabit üst kısım + Kendi içinde kayan yorumlar container'ı)
+// 6. EKRAN: GAME DETAIL (412x917 - Metascore, Platform ve Tür bilgisiyle zenginleştirilmiş)
 class GameDetailScreen extends StatelessWidget {
   final GameInfo game;
 
@@ -3037,7 +3428,7 @@ class GameDetailScreen extends StatelessWidget {
                                         game.title,
                                         style: TextStyle(
                                           color: theme.primaryText,
-                                          fontSize: 24,
+                                          fontSize: 22,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -3061,11 +3452,39 @@ class GameDetailScreen extends StatelessWidget {
                                           ),
                                         ],
                                       ),
+                                      if (game.metascore != null)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF16A34A)
+                                                .withValues(alpha: 0.25),
+                                            borderRadius:
+                                                BorderRadius.circular(5),
+                                            border: Border.all(
+                                              color: const Color(0xFF4ADE80)
+                                                  .withValues(alpha: 0.6),
+                                              width: 0.8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'MC ${game.metascore}',
+                                            style: TextStyle(
+                                              color: theme.primaryText,
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
                                     ],
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     '${game.year} · ${game.company}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: theme.secondaryText,
                                       fontSize: 12,
@@ -3135,13 +3554,31 @@ class GameDetailScreen extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             game.description,
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: theme.secondaryText,
                               fontSize: 12,
-                              height: 1.45,
+                              height: 1.4,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          if (game.genres.isNotEmpty ||
+                              game.platforms.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                ...game.genres.take(3).map(
+                                      (g) => _buildMetaTag(theme, g),
+                                    ),
+                                ...game.platforms.take(3).map(
+                                      (p) => _buildMetaTag(theme, p),
+                                    ),
+                              ],
+                            ),
+                          ],
+                          const SizedBox(height: 14),
                           Center(
                             child: SizedBox(
                               height: 36,
@@ -3183,7 +3620,7 @@ class GameDetailScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
                           Text(
                             tr('User Reviews', 'Kullanıcı Yorumları'),
                             style: TextStyle(
@@ -3239,6 +3676,24 @@ class GameDetailScreen extends StatelessWidget {
           bottomNavigationBar: _buildSubScreenBottomNav(context, 0),
         );
       },
+    );
+  }
+
+  Widget _buildMetaTag(AppThemePalette theme, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: theme.surface.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: theme.primaryText,
+          fontSize: 10,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 
